@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Install and make your first figure &mdash; tract-plotter</title>
   <link rel="stylesheet" href="_static/theme.css">
-  <script src="_static/site.js?v=0.1.0" defer></script>
+  <script src="_static/site.js?v=0.1.1" defer></script>
 </head>
 <body data-page="getting-started.html">
 <nav class="sidebar" id="sidebar" aria-label="Site navigation"></nav>
@@ -38,8 +38,8 @@
 
 <h2>Step 2: Download the tract-plotter container</h2>
 <p>Run these two commands. The first downloads the container, which can take a while. The second gives it the short name <code>tract-plotter</code>, which every command in this guide uses.</p>
-<div class="highlight"><pre><code>docker pull --platform linux/amd64 ghcr.io/OWNER/REPO:latest
-docker tag ghcr.io/OWNER/REPO:latest tract-plotter</code></pre></div>
+<div class="highlight"><pre><code>docker pull --platform linux/amd64 ghcr.io/pennlinc/tract-plotter:latest
+docker tag ghcr.io/pennlinc/tract-plotter:latest tract-plotter</code></pre></div>
 <div class="admonition note">
   <p class="title">Mac with an Apple chip (M1, M2, M3, M4)</p>
   <p>The container is built for Intel and AMD processors, because that is the only version of DSI Studio inside it. Docker translates it for your Mac automatically. You may see a warning that says <em>&ldquo;The requested image's platform (linux/amd64) does not match the detected host platform&rdquo;</em>. You can ignore it. Figures still come out the same. They just take a little longer, about 25 seconds each.</p>
@@ -119,7 +119,7 @@ docker run --rm tract-plotter list-tracts --colors</code></pre></div>
   <p>These Apptainer instructions have not been tested. If something here does not work, please open an issue on GitHub.</p>
 </div>
 <p>Most clusters do not allow Docker but do have <a href="https://apptainer.org/">Apptainer</a> (formerly Singularity), which can run the same container. First convert it into a single file. This only needs to happen once and takes a while:</p>
-<div class="highlight"><pre><code>apptainer build tract-plotter.sif docker://ghcr.io/OWNER/REPO:latest</code></pre></div>
+<div class="highlight"><pre><code>apptainer build tract-plotter.sif docker://ghcr.io/pennlinc/tract-plotter:latest</code></pre></div>
 <p>Then run commands from your project folder. <code>--bind "$PWD":/work</code> shares the folder, like <code>-v</code> does in Docker. <code>/opt/tract_plotter/entrypoint.sh</code> starts the invisible screen that DSI Studio needs for its pictures:</p>
 <div class="highlight"><pre><code>apptainer exec --bind "$PWD":/work --pwd /work tract-plotter.sif \
   /opt/tract_plotter/entrypoint.sh \

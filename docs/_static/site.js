@@ -2,6 +2,7 @@
 // Add a page by adding it to PAGES; the order here is the reading order.
 const PROJECT = "tract-plotter";
 const VERSION = "v0.1.0";
+const REPO_URL = "https://github.com/PennLINC/tract-plotter";
 const PAGES = [
   { caption: "Getting started" },
   { file: "index.html", title: "What is tract-plotter?" },
@@ -72,6 +73,7 @@ function buildSidebar() {
     html += "</li>";
   });
   if (open) html += "</ul>";
+  html += `<p class="caption">Links</p><ul><li><a href="${REPO_URL}">GitHub repository</a></li></ul>`;
   html += `<p class="side-foot">Figures are drawn by DSI Studio inside a Docker container.</p>`;
   nav.innerHTML = html;
   nav.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => document.body.classList.remove("nav-open")));

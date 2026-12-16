@@ -2,11 +2,11 @@
 
 Figures of white matter tracts, drawn by DSI Studio inside a Docker container. Pick tracts from the two bundled atlases (2026 ICBM152 adult, 2022 HCP1065) or your own tract files, and color them with one color, a color per tract, or your own values on a colormap.
 
-**User guide: https://OWNER.github.io/REPO/** (source in [`docs/`](docs/index.html)).
+**User guide: https://pennlinc.github.io/tract-plotter/** (source in [`docs/`](docs/index.html)).
 
 ```bash
-docker pull --platform linux/amd64 ghcr.io/OWNER/REPO:latest
-docker tag ghcr.io/OWNER/REPO:latest tract-plotter
+docker pull --platform linux/amd64 ghcr.io/pennlinc/tract-plotter:latest
+docker tag ghcr.io/pennlinc/tract-plotter:latest tract-plotter
 
 docker run --rm tract-plotter list-tracts
 docker run --rm -v "$PWD":/work tract-plotter render-tracts --tracts ILF,AF --color steelblue
@@ -49,9 +49,8 @@ Publish:
 
 1. Push this repository to GitHub.
 2. Settings → Pages: deploy from branch `main`, folder `/docs`.
-3. Actions → Publish container → Run workflow (or publish a GitHub Release). This pushes `ghcr.io/<owner>/<repo>:latest`.
-4. On your GitHub profile → Packages → the new package → Package settings, set visibility to Public.
-5. Replace `OWNER/REPO` in `docs/getting-started.html`, `docs/examples.html`, and this README.
+3. Actions → Publish container → Run workflow (or publish a GitHub Release). This pushes `ghcr.io/pennlinc/tract-plotter:latest`.
+4. On the PennLINC organization page → Packages → the new package → Package settings, set visibility to Public.
 
 Outside the container, set `DSI_STUDIO_PATH` to the `dsi_studio` binary. If it is unset, the plotter uses `dsi_studio` on `PATH`, then `/Applications/dsi_studio.app/Contents/MacOS/dsi_studio`. Python packages are listed in `requirements.txt` and `docs/environment.md`.
 
