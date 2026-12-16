@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Make figures with render-tracts &mdash; tract-plotter</title>
+  <link rel="stylesheet" href="_static/theme.css">
+  <script src="_static/site.js?v=0.1.0" defer></script>
+</head>
+<body data-page="command-line.html">
+<nav class="sidebar" id="sidebar" aria-label="Site navigation"></nav>
+<div class="main">
+  <div class="topbar"><button id="menu-toggle" aria-label="Open menu">&#9776;</button>tract-plotter</div>
+  <div class="content">
+    <div class="breadcrumbs" id="breadcrumbs"></div>
+    <article class="document">
+
+<h1>Make figures with render-tracts</h1>
+<p class="lead"><code>render-tracts</code> makes one figure per command. You don't need to write any code: you list the tracts and choose the colors. Every command on this page was run as shown, and the picture under it is the figure it made.</p>
+
+<h2>Before you start</h2>
+<ul>
+  <li>Open a terminal and <code>cd</code> into your project folder. Figures appear in a <code>results</code> folder inside it.</li>
+  <li>Find the tract names on <a href="atlases.html">Atlases and tract names</a>.</li>
+  <li>Every command starts with <code>docker run --rm -v "$PWD":/work tract-plotter render-tracts</code>, followed by your choices. <a href="getting-started.html#understanding-the-command">Understanding the command</a> explains the first part.</li>
+</ul>
+
+<h2>Which recipe do I need?</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>I want to&hellip;</th><th>Go to</th></tr></thead>
+  <tbody>
+    <tr><td>Show a few tracts in one color</td><td><a href="#one-color-for-a-few-tracts">One color for a few tracts</a></td></tr>
+    <tr><td>Give each tract its own color</td><td><a href="#a-different-color-for-each-tract">A different color for each tract</a></td></tr>
+    <tr><td>Use a colormap without any numbers</td><td><a href="#spread-a-colormap-across-tracts">Spread a colormap across tracts</a></td></tr>
+    <tr><td>Show my results (one number per tract)</td><td><a href="#color-tracts-by-your-own-numbers">Color tracts by your own numbers</a></td></tr>
+    <tr><td>Keep my colors in a spreadsheet</td><td><a href="#colors-from-your-table">Colors from your table</a></td></tr>
+    <tr><td>Change the views or get one image per tract</td><td><a href="#choose-views-and-layout">Choose views and layout</a></td></tr>
+    <tr><td>Use my own tract files</td><td><a href="own-tracts.html">Use your own tract files</a></td></tr>
+  </tbody>
+</table></div>
+
+<h2>One color for a few tracts</h2>
+<div class="highlight"><pre><code>docker run --rm -v "$PWD":/work tract-plotter render-tracts \
+  --tracts ILF,AF \
+  --color steelblue \
+  --output-name ilf_af</code></pre></div>
+<ul>
+  <li><code>--tracts ILF,AF</code>: two tracts, in both hemispheres, because the names have no <code>_L</code> or <code>_R</code>.</li>
+  <li><code>--color steelblue</code>: any color name, hex code (<code>'#4E79A7'</code>), or <code>'R G B'</code>.</li>
+  <li>Result: <code>results/ilf_af_all_hemispheres_grid.jpg</code></li>
+</ul>
+<figure class="medium"><img src="images/bundled_one_color.jpg" alt="ILF and AF in steelblue in both hemispheres" loading="lazy"></figure>
+
+<h2>A different color for each tract</h2>
+<p>Give <code>--colors</code> one color per name in <code>--tracts</code>, in the same order. Quote the list so the shell leaves the <code>#</code> characters alone.</p>
+<div class="highlight"><pre><code>docker run --rm -v "$PWD":/work tract-plotter render-tracts \
+  --tracts ILF,AF,UF \
+  --colors '#4E79A7,#F28E2B,#59A14F' \
+  --output-name three_colors</code></pre></div>
+<figure class="medium"><img src="images/bundled_own_colors.jpg" alt="ILF blue, AF orange, UF green, with a legend" loading="lazy"></figure>
+
+<h2>Spread a colormap across tracts</h2>
+<p>Without any numbers, a colormap is spread evenly over the tracts in the order you list them. The first tract gets the start of the colormap, and the last gets the end.</p>
+<div class="highlight"><pre><code>docker run --rm -v "$PWD":/work tract-plotter render-tracts \
+  --tracts ILF,AF,UF,IFOF \
+  --colormap viridis \
+  --output-name spread</code></pre></div>
+<figure class="medium"><img src="images/bundled_spread.jpg" alt="ILF, AF, UF, and IFOF in four viridis colors" loading="lazy"></figure>
+
+<h2>Color tracts by your own numbers</h2>
+<p>This is the most common use: you have one number per tract from your analysis, and you want the figure to show it.</p>
+<ol class="steps">
+  <li><strong>Make a table.</strong> In Excel, Google Sheets, R, or Python, make a table with one row per tract: a column of tract names and a column of numbers. Save it as a <strong>CSV</strong> file in your project folder.
+    <div class="highlight"><div class="label">my_metrics.csv</div><pre><code>Tract_Short_Name,metric
+ILF_L,0.82
+ILF_R,0.74
+AF_L,0.31
+AF_R,0.28
+UF_L,0.55
+UF_R,0.49</code></pre></div>
+    The column names can be anything. You tell the command which column holds what.</li>
+  <li><strong>Run the command.</strong>
+    <div class="highlight"><pre><code>docker run --rm -v "$PWD":/work tract-plotter render-tracts \
+  --values-csv /work/my_metrics.csv \
+  --values-column metric \
+  --colormap viridis \
+  --output-name metrics</code></pre></div>
+    <ul>
+      <li><code>--values-csv /work/my_metrics.csv</code>: your table. It is in your folder, which the container calls <code>/work</code>.</li>
+      <li><code>--values-column metric</code>: the column with the numbers.</li>
+      <li><code>--colormap viridis</code>: how numbers become colors. See <a href="colors.html#colormaps">Colormaps</a>.</li>
+      <li>Every tract in the table is drawn. To draw only some of them, add <code>--tracts ILF_L,AF_L</code>.</li>
+      <li>If the tract names are in a column other than <code>Tract_Short_Name</code>, add <code>--name-column</code> with that column's name, for example <code>--name-column tract</code>.</li>
+    </ul></li>
+  <li><strong>Open the figure.</strong> The color bar shows your values.
+    <figure class="medium"><img src="images/bundled_colormap.jpg" alt="Tracts colored by metric with a viridis color bar from 0.3 to 0.8" loading="lazy"></figure></li>
+</ol>
+<div class="admonition tip">
+  <p class="title">Try it with the example table</p>
+  <p>The container includes this example table. Copy it into your folder and run the command above with <code>/work/metrics.csv</code>:</p>
+  <div class="highlight"><pre><code>docker run --rm -v "$PWD":/work tract-plotter cp /opt/tract_plotter/examples/metrics.csv /work/</code></pre></div>
+</div>
+<div class="admonition note">
+  <p class="title">Values above and below zero</p>
+  <p>For effect sizes or correlations, use a diverging colormap and center it on zero, so that zero is the middle color: <code>--colormap coolwarm --center 0</code>. Without it, the colormap stretches from your smallest value to your largest, and white lands halfway between them. To fix both ends yourself, for example to share one scale across figures, use <code>--value-range -0.5 0.5</code> instead.</p>
+</div>
+
+<h2>Colors from your table</h2>
+<p>If you already know the color for each tract, put the colors in a column of your table and use <code>--color-column</code>. Each row is drawn in its color, and the legend lists the tract names. The example table has a <code>color</code> column:</p>
+<div class="highlight"><div class="label">metrics.csv</div><pre><code>Tract_Short_Name,metric,color
+ILF_L,0.82,#4E79A7
+ILF_R,0.74,#4E79A7
+AF_L,0.31,#F28E2B
+AF_R,0.28,#F28E2B
+UF_L,0.55,#59A14F
+UF_R,0.49,#59A14F</code></pre></div>
+<div class="highlight"><pre><code>docker run --rm -v "$PWD":/work tract-plotter render-tracts \
+  --values-csv /work/metrics.csv \
+  --color-column color \
+  --output-name custom_colors</code></pre></div>
+<p>The figure looks the same as the one in <a href="#a-different-color-for-each-tract">A different color for each tract</a>.</p>
+
+<h2>Choose views and layout</h2>
+<p>By default, you get one figure with four panels: the left hemisphere on top and the right on the bottom, with the lateral view on the left and the medial view on the right. If your tracts are all in one hemisphere, you get just that row.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Add this</th><th>What you get</th><th>File name</th></tr></thead>
+  <tbody>
+    <tr><td>(nothing)</td><td>Lateral and medial views, both hemispheres</td><td><code>NAME_all_hemispheres_grid.jpg</code>, or <code>NAME_left_hemisphere_grid.jpg</code> if every tract is on the left</td></tr>
+    <tr><td><code>--view lateral</code></td><td>Only the lateral view; left and right hemispheres side by side</td><td><code>NAME_both_hemispheres_lateral.jpg</code></td></tr>
+    <tr><td><code>--view medial</code></td><td>Only the medial view</td><td><code>NAME_both_hemispheres_medial.jpg</code></td></tr>
+    <tr><td><code>--plot-mode iterative</code></td><td>A separate image for each tract, lateral view</td><td><code>NAME_&lt;file name of the tract&gt;.jpg</code></td></tr>
+  </tbody>
+</table></div>
+<p>NAME is whatever you passed to <code>--output-name</code>. Python scripts can make more layouts, such as stacked views per tract and value-ordered rows. See <a href="examples.html">Python examples</a>.</p>
+
+<h2>Use the 2022 atlas</h2>
+<p>Add <code>--atlas 2022</code> and use names from the <a href="atlases.html#tracts-in-the-2022-atlas">2022 table</a>:</p>
+<div class="highlight"><pre><code>docker run --rm -v "$PWD":/work tract-plotter render-tracts \
+  --atlas 2022 \
+  --tracts AF,ILF,CST \
+  --color steelblue \
+  --output-name hcp_tracts</code></pre></div>
+
+<h2>Where the figures go</h2>
+<ul>
+  <li>By default, figures go to <code>results/</code> in your project folder. To use another folder, pass <code>--output-dir</code> with a path that starts with <code>/work</code>, for example <code>--output-dir /work/figures/paper</code> to save in <code>figures/paper</code>. A path that does not start with <code>/work</code> is inside the container and disappears when the command ends.</li>
+  <li>Figures are JPEG images, about 1,500 to 3,000 pixels wide.</li>
+  <li>Running the same command again overwrites the figure. Change <code>--output-name</code> to keep both.</li>
+</ul>
+<div class="admonition warning">
+  <p class="title">Running several commands at once</p>
+  <p>Each run writes temporary files into its output folder and cleans them up at the end. If you start several commands at the same time, for example in different terminal windows, give each one its own <code>--output-dir</code>. Otherwise they overwrite each other's temporary files. Running commands one after another is always fine.</p>
+</div>
+
+<h2>Make many figures with a script</h2>
+<p>A shell script can run several commands in a row. Save this as <code>make_figures.sh</code> in your project folder and run <code>bash make_figures.sh</code>:</p>
+<div class="highlight"><div class="label">make_figures.sh</div><pre><code>set -e
+for tract in ILF AF UF IFOF; do
+  docker run --rm -v "$PWD":/work tract-plotter render-tracts \
+    --tracts "$tract" --color steelblue --output-name "$tract"
+done</code></pre></div>
+<p>For anything more involved, a <a href="python.html">Python script</a> is usually easier.</p>
+
+<h2>All options</h2>
+<p>The complete list of <code>render-tracts</code> options is in <a href="reference.html#render-tracts-options">Options and parameters</a>. You can also print it with:</p>
+<div class="highlight"><pre><code>docker run --rm tract-plotter render-tracts --help</code></pre></div>
+
+    </article>
+    <footer id="pager"></footer>
+  </div>
+</div>
+</body>
+</html>

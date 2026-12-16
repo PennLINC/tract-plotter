@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What is tract-plotter? &mdash; tract-plotter</title>
+  <meta name="description" content="tract-plotter draws colored white matter tract figures with DSI Studio, from built-in atlases or your own tract files.">
+  <link rel="stylesheet" href="_static/theme.css">
+  <script src="_static/site.js?v=0.1.0" defer></script>
+</head>
+<body data-page="index.html">
+<nav class="sidebar" id="sidebar" aria-label="Site navigation"></nav>
+<div class="main">
+  <div class="topbar"><button id="menu-toggle" aria-label="Open menu">&#9776;</button>tract-plotter</div>
+  <div class="content">
+    <div class="breadcrumbs" id="breadcrumbs"></div>
+    <article class="document">
+
+<h1>What is tract-plotter?</h1>
+
+<p class="lead">tract-plotter makes figures of the brain's white matter tracts. You choose which tracts to show and how to color them. It loads the tracts into <a href="https://dsi-studio.labsolver.org/">DSI Studio</a>, takes pictures of the lateral and medial views, and combines them into one image with a legend or color bar.</p>
+
+<p>Below are a few example figures. Three of them color the same tracts by a value with the viridis colormap and differ only in layout. The other shows every tract in the 2026 atlas in a colormap made from your own colors.</p>
+
+<div class="gallery two-col">
+  <figure>
+    <img src="images/bundled_colormap.jpg" alt="Six tracts colored by a value with viridis, lateral and medial views of both hemispheres" loading="lazy">
+    <figcaption>Lateral and medial views of both hemispheres</figcaption>
+  </figure>
+  <figure>
+    <img src="images/home_all_tracts_custom.jpg" alt="Every tract in the 2026 atlas in a custom purple-blue-green colormap, lateral and medial views of both hemispheres" loading="lazy">
+    <figcaption>Every tract in the 2026 atlas, in a custom colormap</figcaption>
+  </figure>
+  <figure>
+    <img src="images/home_lateral_only.jpg" alt="Six tracts colored with viridis, left and right lateral views only" loading="lazy">
+    <figcaption>Left and right lateral views only</figcaption>
+  </figure>
+  <figure>
+    <img src="images/home_single_tract_row.jpg" alt="Three left-hemisphere tracts in a row, one per panel, lateral view" loading="lazy">
+    <figcaption>A row of tracts, one per panel (lateral view)</figcaption>
+  </figure>
+</div>
+
+<p>Everything you need comes in one download, a <strong>Docker container</strong>. You do not install DSI Studio, Python, or any packages yourself.</p>
+
+<h2>What you can do with it</h2>
+<ul>
+  <li><strong>Show any tract</strong> from the two atlases that come with it, or from tract files you made yourself.</li>
+  <li><strong>Color the tracts</strong> with one color, a different color for each tract, or by numbers from your own analysis (effect sizes, ages, FA values, and so on) using a colormap.</li>
+  <li><strong>Choose the layout:</strong> lateral and medial views of both hemispheres in one figure, a single view, one image per tract, or a row of tracts ordered by value.</li>
+  <li><strong>Add a legend or color bar, or leave it out:</strong> show a legend with tract names, a color bar with your values, or a figure with neither. You can also save the legend or color bar as its own image, to place it yourself in a multi-panel figure.</li>
+  <li><strong>Get the same picture every time.</strong> The DSI Studio version, camera angles, and glass-brain look are fixed inside the container. Each figure is saved as a JPEG image (<code>.jpg</code>), ready for slides or papers.</li>
+</ul>
+
+<h2>What is inside the container</h2>
+<p>A container is a sealed, ready-made box of software. You install Docker once, download the tract-plotter container, and then run commands that use what is inside it.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Inside the container</th><th>What it does for you</th></tr></thead>
+  <tbody>
+    <tr><td>DSI Studio, version &ldquo;Hou&rdquo; compiled on 2025-05-27</td><td>Draws the tracts. The version is fixed, so figures look the same on every computer.</td></tr>
+    <tr><td>Two tract atlases</td><td>Ready-to-use tracts and the template brains they belong to. See <a href="#the-two-built-in-atlases">below</a>.</td></tr>
+    <tr><td>Two commands: <code>list-tracts</code> and <code>render-tracts</code></td><td>List the tracts and colors you can use, and make a figure with a single command. No programming needed.</td></tr>
+    <tr><td>Python 3.8 with the <code>tract_visualizer</code> library</td><td>Lets you write your own Python script for full control. numpy, pandas, matplotlib, seaborn, pillow, and openpyxl are installed too.</td></tr>
+    <tr><td>An example script and an example table</td><td>Copy them out of the container as a starting point.</td></tr>
+  </tbody>
+</table></div>
+
+<h2>The two built-in atlases</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Atlas</th><th>How to pick it</th><th>Template brain</th><th>Tracts</th></tr></thead>
+  <tbody>
+    <tr><td><strong>2026</strong>: ICBM152 adult atlas by Fang-Cheng Yeh</td><td><code>--atlas 2026</code> (the default)</td><td><code>ICBM152_adult.fib.gz</code></td><td>61 files: 28 left, 29 right, and 4 midline tracts such as the corpus callosum</td></tr>
+    <tr><td><strong>2022</strong>: HCP1065 atlas by Fang-Cheng Yeh, built from 1,065 Human Connectome Project adults</td><td><code>--atlas 2022</code></td><td><code>HCP1065.1mm.fib.gz</code></td><td>52 files: 26 per hemisphere</td></tr>
+  </tbody>
+</table></div>
+<p>The full list of tracts, with the names to type, is on <a href="atlases.html">Atlases and tract names</a>.</p>
+
+<h2>What you can customize</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th></th><th>Built in</th><th>Bring your own</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Tracts</strong></td><td>The 2026 and 2022 atlases</td><td>Any folder of DSI Studio tract files (<code>.trk.gz</code> or <code>.tt.gz</code>) plus the template brain they were made in, as a DSI Studio FIB file (<code>.fib.gz</code>)</td></tr>
+    <tr><td><strong>Colors</strong></td><td>All matplotlib color names (<code>steelblue</code>, <code>darkorange</code>, &hellip;) and colormaps (<code>viridis</code>, <code>coolwarm</code>, &hellip;)</td><td>Any hex code (<code>#4E79A7</code>) or RGB value, one per tract, typed in the command or listed in a table</td></tr>
+    <tr><td><strong>Values</strong></td><td>&ndash;</td><td>A CSV table with one number per tract. These values will be used to color the tracts along a specified colormap</td></tr>
+    <tr><td><strong>Layout</strong></td><td>Lateral and medial grid, a single view, one image per tract, or a value-ordered row</td><td>&ndash;</td></tr>
+    <tr><td><strong>Code</strong></td><td>The <code>render-tracts</code> command</td><td>Your own Python script that uses the <code>tract_visualizer</code> library</td></tr>
+  </tbody>
+</table></div>
+
+<h2>Two ways to use it</h2>
+<div class="cards">
+  <a class="card" href="command-line.html"><strong>One command per figure</strong>Type a <code>render-tracts</code> command with the tracts and colors you want. Good for most figures, and no programming is needed.</a>
+  <a class="card" href="python.html"><strong>Your own Python script</strong>Write a short script that uses the <code>tract_visualizer</code> library, and let the container run it. Good for many figures at once or custom layouts.</a>
+</div>
+
+<h2>How it works</h2>
+<p>There is one idea to understand: <strong>the container can only see the folder you share with it.</strong> When you run a command, you share your current folder, and inside the container that folder is called <code>/work</code>. Files you put in your folder, such as a table of values or a Python script, are visible to the container at <code>/work</code>. Figures the container saves in <code>/work</code> appear in your folder.</p>
+<div class="diagram">
+<svg viewBox="0 0 760 250" role="img" aria-label="Your folder on your computer is shared with the container, where it is called /work">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2980b9"/></marker></defs>
+  <rect x="10" y="20" width="270" height="210" rx="8" fill="#f3f6f6" stroke="#c9d3d6"/>
+  <text x="25" y="48" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#2b2b2b">Your computer</text>
+  <rect x="30" y="64" width="230" height="146" rx="6" fill="#fff" stroke="#c9d3d6"/>
+  <text x="45" y="88" font-family="Menlo, monospace" font-size="13" fill="#2b2b2b">my_project/</text>
+  <text x="62" y="112" font-family="Menlo, monospace" font-size="12" fill="#555">my_values.csv</text>
+  <text x="62" y="134" font-family="Menlo, monospace" font-size="12" fill="#555">my_plot.py   (optional)</text>
+  <text x="62" y="156" font-family="Menlo, monospace" font-size="12" fill="#555">results/</text>
+  <text x="80" y="178" font-family="Menlo, monospace" font-size="12" fill="#27ae60">figure.jpg  &#8592; appears here</text>
+  <line x1="290" y1="125" x2="440" y2="125" stroke="#2980b9" stroke-width="2.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="365" y="110" text-anchor="middle" font-family="Menlo, monospace" font-size="12" fill="#2980b9">-v "$PWD":/work</text>
+  <text x="365" y="148" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#555">shared folder</text>
+  <rect x="450" y="20" width="300" height="210" rx="8" fill="#eaf2f8" stroke="#9cc3e0"/>
+  <text x="465" y="48" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#2b2b2b">tract-plotter container</text>
+  <rect x="470" y="64" width="260" height="34" rx="6" fill="#fff" stroke="#9cc3e0"/>
+  <text x="485" y="86" font-family="Menlo, monospace" font-size="12" fill="#2b2b2b">/work  = your folder</text>
+  <text x="472" y="124" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#404040">&#8226; DSI Studio</text>
+  <text x="472" y="146" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#404040">&#8226; 2026 and 2022 atlases</text>
+  <text x="472" y="168" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#404040">&#8226; Python + tract_visualizer</text>
+  <text x="472" y="190" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#404040">&#8226; list-tracts, render-tracts</text>
+  <text x="472" y="212" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#404040">&#8226; example script and table</text>
+</svg>
+</div>
+<p>Every command in this guide has the same shape:</p>
+<div class="highlight"><pre><code>docker run --rm -v "$PWD":/work tract-plotter  <em>WHAT-TO-RUN</em></code></pre></div>
+<p>The first part starts the container and shares your folder. <em>WHAT-TO-RUN</em> is one of <code>list-tracts</code>, <code>render-tracts &hellip;</code>, or <code>python my_plot.py</code>. <a href="getting-started.html#understanding-the-command">Install and make your first figure</a> explains each piece.</p>
+
+<h2>Where to go next</h2>
+<div class="cards">
+  <a class="card" href="getting-started.html"><strong>Install and make your first figure</strong>Install Docker, download the container, and draw a figure in a few minutes.</a>
+  <a class="card" href="atlases.html"><strong>Atlases and tract names</strong>Every tract you can use, and the names to type.</a>
+  <a class="card" href="command-line.html"><strong>Make figures with render-tracts</strong>Ready-to-copy commands for common figures.</a>
+  <a class="card" href="examples.html"><strong>Python examples</strong>The quickstart script, one example at a time, with the figure each one makes.</a>
+</div>
+
+    </article>
+    <footer id="pager"></footer>
+    <p class="footer-note">tract-plotter was developed for <a href="https://doi.org/10.1038/s41562-026-02559-5">Bagautdinova et al., <em>Nature Human Behaviour</em>, 2026</a>. It uses DSI Studio Hou (2025-05-27) and atlases by Fang-Cheng Yeh. See <a href="citing.html">Citing and licenses</a>.</p>
+  </div>
+</div>
+</body>
+</html>

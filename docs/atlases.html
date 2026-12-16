@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atlases and tract names &mdash; tract-plotter</title>
+  <link rel="stylesheet" href="_static/theme.css">
+  <script src="_static/site.js?v=0.1.0" defer></script>
+</head>
+<body data-page="atlases.html">
+<nav class="sidebar" id="sidebar" aria-label="Site navigation"></nav>
+<div class="main">
+  <div class="topbar"><button id="menu-toggle" aria-label="Open menu">&#9776;</button>tract-plotter</div>
+  <div class="content">
+    <div class="breadcrumbs" id="breadcrumbs"></div>
+    <article class="document">
+
+<h1>Atlases and tract names</h1>
+<p class="lead">The container comes with two tract atlases. This page describes them, explains how to name a tract in a command, and lists every tract you can use.</p>
+
+<h2>The two built-in atlases</h2>
+<h3>2026: ICBM152 adult atlas</h3>
+<ul>
+  <li>By Fang-Cheng Yeh. The tracts are drawn in the ICBM152 adult template brain (<code>ICBM152_adult.fib.gz</code>).</li>
+  <li>61 tract files: 28 in the left hemisphere, 29 in the right, and 4 midline tracts that cross both hemispheres (the corpus callosum, the vermis, and the middle and superior cerebellar peduncles).</li>
+  <li>This is the <strong>default</strong>: <code>render-tracts</code> uses it unless you say otherwise. To be explicit, add <code>--atlas 2026</code>.</li>
+  <li>Inside the container: <code>/opt/tract_plotter/data/autotrack_2026</code></li>
+</ul>
+<h3>2022: HCP1065 atlas</h3>
+<ul>
+  <li>By Fang-Cheng Yeh: a population-averaged tract atlas built from 1,065 young adults in the Human Connectome Project. The template brain is <code>HCP1065.1mm.fib.gz</code>.</li>
+  <li>52 tract files: 26 per hemisphere, and no midline tracts.</li>
+  <li>Select it with <code>--atlas 2022</code>.</li>
+  <li>Inside the container: <code>/opt/tract_plotter/data/autotrack_2022</code></li>
+</ul>
+<p>The two atlases use different template brains and different tract definitions. Use one atlas per figure. Names also differ between them: the middle longitudinal fasciculus is <code>MLF</code> in the 2026 atlas, but <code>MdLF</code> in the 2022 atlas. Check the tables below.</p>
+
+<h2>Tract names</h2>
+<p>Both atlases are named the same way. Every tract has a <strong>short name</strong>, such as <code>ILF_L</code>:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>You type</th><th>You get</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td>The short name</td><td>The tract in one hemisphere</td><td><code>ILF_L</code>, <code>CS_A_R</code></td></tr>
+    <tr><td>The short name without <code>_L</code> or <code>_R</code></td><td>The tract in <strong>both</strong> hemispheres</td><td><code>ILF</code>, <code>CS_A</code></td></tr>
+  </tbody>
+</table></div>
+<p>In a command, separate names with commas and no spaces: <code>--tracts ILF,AF_L,UF</code>. In a CSV table, put one short name per row in the <code>Tract_Short_Name</code> column.</p>
+<p>To find a short name, either:</p>
+<ul>
+  <li>look it up in the tables below: <a href="#tracts-in-the-2026-atlas">2026 atlas</a> or <a href="#tracts-in-the-2022-atlas">2022 atlas</a> (type in the filter box to search), or</li>
+  <li>list them from the terminal:</li>
+</ul>
+<div class="highlight"><pre><code>docker run --rm tract-plotter list-tracts --atlas 2026</code></pre></div>
+<p>Use <code>--atlas 2022</code> for the other atlas, or leave <code>--atlas</code> out to list both. Each line shows the short name, the hemisphere, the full name used in legends, and the file the tract comes from:</p>
+<div class="highlight"><pre><code>  short_name   hemisphere   full_name                  file_stem
+  AF_L         left_hem     Left Arcuate Fasciculus    ICBM152_adult.Association_ArcuateFasciculusL
+  AF_R         right_hem    Right Arcuate Fasciculus   ICBM152_adult.Association_ArcuateFasciculusR
+  ...</code></pre></div>
+<p>The full names come from a spreadsheet in each atlas folder inside the container, <code>/opt/tract_plotter/data/autotrack_2026/abbreviations.xlsx</code> and <code>/opt/tract_plotter/data/autotrack_2022/abbreviations.xlsx</code>, with one row per tract file. The tables below show the same names, and each has a download link. The columns are <code>tract</code>, <code>group</code>, <code>both_hemispheres</code>, <code>short_name</code>, <code>hemisphere</code>, <code>full_name</code>, and <code>file_stem</code>.</p>
+
+<h3>Change the names in the legend</h3>
+<p>The container's copy cannot be edited, but you can give it an edited copy with <code>--names</code>. This changes only the legend text; the names you type stay the same.</p>
+<ol>
+  <li>Copy the spreadsheet into your project folder:
+<div class="highlight"><pre><code>docker run --rm -v "$PWD":/work tract-plotter \
+  cp /opt/tract_plotter/data/autotrack_2026/abbreviations.xlsx /work/my_names.xlsx</code></pre></div>
+  For the 2022 atlas, use <code>autotrack_2022</code>.</li>
+  <li>Open <code>my_names.xlsx</code> in Excel or another spreadsheet program and edit the <code>full_name</code> column. Keep the <code>file_stem</code> column as it is: it links each row to a tract file. Save it as <code>.xlsx</code> or <code>.csv</code>.</li>
+  <li>Check the names, then pass the file to <code>render-tracts</code> with <code>--names</code>:
+<div class="highlight"><pre><code>docker run --rm -v "$PWD":/work tract-plotter list-tracts \
+  --atlas 2026 --names /work/my_names.xlsx
+docker run --rm -v "$PWD":/work tract-plotter render-tracts \
+  --tracts ILF,AF --color steelblue --names /work/my_names.xlsx</code></pre></div></li>
+</ol>
+<p>In Python, pass <code>abbreviations_file="my_names.xlsx"</code> to <code>TractVisualizer</code>.</p>
+<p>The short name comes from the file name. In the 2022 atlas the files are already named that way (<code>AF_L.trk.gz</code>), so the two columns are the same. The full file name without its extension (<code>file_stem</code>) also works in a command, but you never need it.</p>
+<div class="admonition tip">
+  <p class="title">Mistyped names are caught right away</p>
+  <p>If a name does not match any tract, <code>render-tracts</code> stops immediately with <em>&ldquo;No tract file matched&rdquo;</em> and lists the names it could not find. Nothing is drawn, so a typo costs you a few seconds.</p>
+</div>
+
+<h2>Tracts in the 2026 atlas</h2>
+<div class="admonition note">
+  <p class="title">Corticostriatal, corticopontine, and corticospinal tracts</p>
+  <p>The corticospinal tract is <code>CST</code>, as in the 2022 atlas. The corticostriatal and corticopontine tracts are named by the first letters after &ldquo;Cortico&rdquo;: <code>CStr</code> and <code>CPon</code>.</p>
+</div>
+<div class="admonition note">
+  <p class="title">One tract is missing</p>
+  <p>The left fasciculus lenticularis (<code>ProjectionBasalGanglia_FasciculusLenticularisL</code>) did not track on the template file, so it is missing here. Only the right one, <code>FL_R</code>, is available, and <code>FL</code> draws just that one.</p>
+</div>
+<p>Midline tracts have no hemisphere. They appear in the views of both hemispheres.</p>
+<input class="table-filter" type="search" data-table="t2026" placeholder="Filter, e.g. fasciculus or cerebellum" aria-label="Filter the 2026 tract table">
+<p><a href="downloads/tract_names_2026.xlsx" download>Download this table as a spreadsheet</a> (one row per tract file, with the full names used in legends).</p>
+<div class="table-wrap"><table id="t2026">
+  <thead><tr><th>Tract</th><th>Group</th><th>Both sides</th><th>Left</th><th>Right</th></tr></thead>
+  <tbody>
+<!-- BEGIN atlas-table 2026 -->
+<tr><td>Arcuate Fasciculus</td><td>Association</td><td><code>AF</code></td><td><code>AF_L</code></td><td><code>AF_R</code></td></tr>
+<tr><td>Cingulum</td><td>Association</td><td><code>Cingulum</code></td><td><code>Cingulum_L</code></td><td><code>Cingulum_R</code></td></tr>
+<tr><td>Extreme Capsule</td><td>Association</td><td><code>EC</code></td><td><code>EC_L</code></td><td><code>EC_R</code></td></tr>
+<tr><td>Frontal Aslant Tract</td><td>Association</td><td><code>FAT</code></td><td><code>FAT_L</code></td><td><code>FAT_R</code></td></tr>
+<tr><td>Hippocampus Alveus</td><td>Association</td><td><code>HA</code></td><td><code>HA_L</code></td><td><code>HA_R</code></td></tr>
+<tr><td>Inferior Fronto-Occipital Fasciculus</td><td>Association</td><td><code>IFOF</code></td><td><code>IFOF_L</code></td><td><code>IFOF_R</code></td></tr>
+<tr><td>Inferior Longitudinal Fasciculus</td><td>Association</td><td><code>ILF</code></td><td><code>ILF_L</code></td><td><code>ILF_R</code></td></tr>
+<tr><td>Middle Longitudinal Fasciculus</td><td>Association</td><td><code>MLF</code></td><td><code>MLF_L</code></td><td><code>MLF_R</code></td></tr>
+<tr><td>Parietal Aslant Tract</td><td>Association</td><td><code>PAT</code></td><td><code>PAT_L</code></td><td><code>PAT_R</code></td></tr>
+<tr><td>Superior Longitudinal Fasciculus</td><td>Association</td><td><code>SLF</code></td><td><code>SLF_L</code></td><td><code>SLF_R</code></td></tr>
+<tr><td>Uncinate Fasciculus</td><td>Association</td><td><code>UF</code></td><td><code>UF_L</code></td><td><code>UF_R</code></td></tr>
+<tr><td>Vertical Occipital Fasciculus</td><td>Association</td><td><code>VOF</code></td><td><code>VOF_L</code></td><td><code>VOF_R</code></td></tr>
+<tr><td>Cerebellum</td><td>Cerebellum</td><td><code>Cerebellum</code></td><td><code>Cerebellum_L</code></td><td><code>Cerebellum_R</code></td></tr>
+<tr><td>Inferior Cerebellar Peduncle</td><td>Cerebellum</td><td><code>ICP</code></td><td><code>ICP_L</code></td><td><code>ICP_R</code></td></tr>
+<tr><td>Middle Cerebellar Peduncle</td><td>Cerebellum</td><td><code>MCP</code></td><td>midline</td><td>midline</td></tr>
+<tr><td>Superior Cerebellar Peduncle</td><td>Cerebellum</td><td><code>SCP</code></td><td>midline</td><td>midline</td></tr>
+<tr><td>Vermis</td><td>Cerebellum</td><td><code>Vermis</code></td><td>midline</td><td>midline</td></tr>
+<tr><td>Corpus Callosum</td><td>Commissure</td><td><code>CC</code></td><td>midline</td><td>midline</td></tr>
+<tr><td>Acoustic Radiation</td><td>Projection (basal ganglia)</td><td><code>AR</code></td><td><code>AR_L</code></td><td><code>AR_R</code></td></tr>
+<tr><td>Ansa Lenticularis</td><td>Projection (basal ganglia)</td><td><code>AL</code></td><td><code>AL_L</code></td><td><code>AL_R</code></td></tr>
+<tr><td>Ansa Subthalamica</td><td>Projection (basal ganglia)</td><td><code>AS</code></td><td><code>AS_L</code></td><td><code>AS_R</code></td></tr>
+<tr><td>Corticostriatal Tract</td><td>Projection (basal ganglia)</td><td><code>CStr</code></td><td><code>CStr_L</code></td><td><code>CStr_R</code></td></tr>
+<tr><td>Fasciculus Lenticularis</td><td>Projection (basal ganglia)</td><td><code>FL</code></td><td>&ndash;</td><td><code>FL_R</code></td></tr>
+<tr><td>Fasciculus Subthalamicus</td><td>Projection (basal ganglia)</td><td><code>FS</code></td><td><code>FS_L</code></td><td><code>FS_R</code></td></tr>
+<tr><td>Fornix</td><td>Projection (basal ganglia)</td><td><code>Fornix</code></td><td><code>Fornix_L</code></td><td><code>Fornix_R</code></td></tr>
+<tr><td>Optic Radiation</td><td>Projection (basal ganglia)</td><td><code>OR</code></td><td><code>OR_L</code></td><td><code>OR_R</code></td></tr>
+<tr><td>Thalamic Radiation</td><td>Projection (basal ganglia)</td><td><code>TR</code></td><td><code>TR_L</code></td><td><code>TR_R</code></td></tr>
+<tr><td>Corticopontine Tract</td><td>Projection (brainstem)</td><td><code>CPon</code></td><td><code>CPon_L</code></td><td><code>CPon_R</code></td></tr>
+<tr><td>Corticospinal Tract</td><td>Projection (brainstem)</td><td><code>CST</code></td><td><code>CST_L</code></td><td><code>CST_R</code></td></tr>
+<tr><td>Medial Forebrain Bundle</td><td>Projection (brainstem)</td><td><code>MFB</code></td><td><code>MFB_L</code></td><td><code>MFB_R</code></td></tr>
+<tr><td>Medial Lemniscus</td><td>Projection (brainstem)</td><td><code>ML</code></td><td><code>ML_L</code></td><td><code>ML_R</code></td></tr>
+<tr><td>Non-Decussating Dentatorubrothalamic Tract</td><td>Projection (brainstem)</td><td><code>NDDT</code></td><td><code>NDDT_L</code></td><td><code>NDDT_R</code></td></tr>
+<tr><td>Reticular Tract</td><td>Projection (brainstem)</td><td><code>RT</code></td><td><code>RT_L</code></td><td><code>RT_R</code></td></tr>
+<!-- END atlas-table 2026 -->
+  </tbody>
+</table></div>
+
+<h2>Tracts in the 2022 atlas</h2>
+<input class="table-filter" type="search" data-table="t2022" placeholder="Filter, e.g. cingulum or thalamic" aria-label="Filter the 2022 tract table">
+<p><a href="downloads/tract_names_2022.xlsx" download>Download this table as a spreadsheet</a> (one row per tract file, with the full names used in legends).</p>
+<div class="table-wrap"><table id="t2022">
+  <thead><tr><th>Tract</th><th>Group</th><th>Both sides</th><th>Left</th><th>Right</th></tr></thead>
+  <tbody>
+<!-- BEGIN atlas-table 2022 -->
+<tr><td>Arcuate Fasciculus</td><td>Association</td><td><code>AF</code></td><td><code>AF_L</code></td><td><code>AF_R</code></td></tr>
+<tr><td>Cingulum Frontal Parahippocampal</td><td>Association</td><td><code>C_FPH</code></td><td><code>C_FPH_L</code></td><td><code>C_FPH_R</code></td></tr>
+<tr><td>Cingulum Frontal Parietal</td><td>Association</td><td><code>C_FP</code></td><td><code>C_FP_L</code></td><td><code>C_FP_R</code></td></tr>
+<tr><td>Cingulum Parahippocampal</td><td>Association</td><td><code>C_PH</code></td><td><code>C_PH_L</code></td><td><code>C_PH_R</code></td></tr>
+<tr><td>Cingulum Parahippocampal Parietal</td><td>Association</td><td><code>C_PHP</code></td><td><code>C_PHP_L</code></td><td><code>C_PHP_R</code></td></tr>
+<tr><td>Cingulum Parolfactory</td><td>Association</td><td><code>C_PO</code></td><td><code>C_PO_L</code></td><td><code>C_PO_R</code></td></tr>
+<tr><td>Frontal Aslant Tract</td><td>Association</td><td><code>FAT</code></td><td><code>FAT_L</code></td><td><code>FAT_R</code></td></tr>
+<tr><td>Inferior Fronto-Occipital Fasciculus</td><td>Association</td><td><code>IFOF</code></td><td><code>IFOF_L</code></td><td><code>IFOF_R</code></td></tr>
+<tr><td>Inferior Longitudinal Fasciculus</td><td>Association</td><td><code>ILF</code></td><td><code>ILF_L</code></td><td><code>ILF_R</code></td></tr>
+<tr><td>Middle Longitudinal Fasciculus</td><td>Association</td><td><code>MdLF</code></td><td><code>MdLF_L</code></td><td><code>MdLF_R</code></td></tr>
+<tr><td>Parietal Aslant Tract</td><td>Association</td><td><code>PAT</code></td><td><code>PAT_L</code></td><td><code>PAT_R</code></td></tr>
+<tr><td>Superior Longitudinal Fasciculus I</td><td>Association</td><td><code>SLF1</code></td><td><code>SLF1_L</code></td><td><code>SLF1_R</code></td></tr>
+<tr><td>Superior Longitudinal Fasciculus II</td><td>Association</td><td><code>SLF2</code></td><td><code>SLF2_L</code></td><td><code>SLF2_R</code></td></tr>
+<tr><td>Superior Longitudinal Fasciculus III</td><td>Association</td><td><code>SLF3</code></td><td><code>SLF3_L</code></td><td><code>SLF3_R</code></td></tr>
+<tr><td>Uncinate Fasciculus</td><td>Association</td><td><code>UF</code></td><td><code>UF_L</code></td><td><code>UF_R</code></td></tr>
+<tr><td>Vertical Occipital Fasciculus</td><td>Association</td><td><code>VOF</code></td><td><code>VOF_L</code></td><td><code>VOF_R</code></td></tr>
+<tr><td>Corticobulbar Tract</td><td>Projection</td><td><code>CBT</code></td><td><code>CBT_L</code></td><td><code>CBT_R</code></td></tr>
+<tr><td>Corticospinal Tract</td><td>Projection</td><td><code>CST</code></td><td><code>CST_L</code></td><td><code>CST_R</code></td></tr>
+<tr><td>Corticostriatal Tract, Anterior</td><td>Projection</td><td><code>CS_A</code></td><td><code>CS_A_L</code></td><td><code>CS_A_R</code></td></tr>
+<tr><td>Corticostriatal Tract, Posterior</td><td>Projection</td><td><code>CS_P</code></td><td><code>CS_P_L</code></td><td><code>CS_P_R</code></td></tr>
+<tr><td>Corticostriatal Tract, Superior</td><td>Projection</td><td><code>CS_S</code></td><td><code>CS_S_L</code></td><td><code>CS_S_R</code></td></tr>
+<tr><td>Fornix</td><td>Projection</td><td><code>F</code></td><td><code>F_L</code></td><td><code>F_R</code></td></tr>
+<tr><td>Optic Radiation</td><td>Projection</td><td><code>OR</code></td><td><code>OR_L</code></td><td><code>OR_R</code></td></tr>
+<tr><td>Thalamic Radiation, Anterior</td><td>Projection</td><td><code>TR_A</code></td><td><code>TR_A_L</code></td><td><code>TR_A_R</code></td></tr>
+<tr><td>Thalamic Radiation, Posterior</td><td>Projection</td><td><code>TR_P</code></td><td><code>TR_P_L</code></td><td><code>TR_P_R</code></td></tr>
+<tr><td>Thalamic Radiation, Superior</td><td>Projection</td><td><code>TR_S</code></td><td><code>TR_S_L</code></td><td><code>TR_S_R</code></td></tr>
+<!-- END atlas-table 2022 -->
+  </tbody>
+</table></div>
+<p>To draw tracts from the 2022 atlas, add <code>--atlas 2022</code>:</p>
+<div class="highlight"><pre><code>docker run --rm -v "$PWD":/work tract-plotter render-tracts \
+  --atlas 2022 --tracts AF_L,ILF_L --color steelblue --output-name hcp_left</code></pre></div>
+
+<h2>Using a different atlas</h2>
+<p>To use tracts that are not in the container, such as tracts you made in DSI Studio, see <a href="own-tracts.html">Use your own tract files</a>.</p>
+
+    </article>
+    <footer id="pager"></footer>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Use your own tract files &mdash; tract-plotter</title>
+  <link rel="stylesheet" href="_static/theme.css">
+  <script src="_static/site.js?v=0.1.0" defer></script>
+</head>
+<body data-page="own-tracts.html">
+<nav class="sidebar" id="sidebar" aria-label="Site navigation"></nav>
+<div class="main">
+  <div class="topbar"><button id="menu-toggle" aria-label="Open menu">&#9776;</button>tract-plotter</div>
+  <div class="content">
+    <div class="breadcrumbs" id="breadcrumbs"></div>
+    <article class="document">
+
+<h1>Use your own tract files</h1>
+<p class="lead">You are not limited to the built-in atlases. If you have tract files from DSI Studio, for example from your own tractography or from another atlas, tract-plotter can draw those instead.</p>
+
+<h2>What you need</h2>
+<ul>
+  <li><strong>Tract files</strong> that DSI Studio can open, ending in <code>.trk.gz</code> or <code>.tt.gz</code>.</li>
+  <li><strong>The template brain</strong> those tracts were made in: a DSI Studio <code>.fib.gz</code> file. Tracts are drawn inside this brain, so it must be the one that belongs with them. Tracts made in one template will not line up with a different template.</li>
+  <li><em>Optional:</em> a spreadsheet of readable tract names for the legend. See <a href="#optional-a-names-spreadsheet">below</a>.</li>
+</ul>
+
+<h2>Organize the folder</h2>
+<p>Put everything in one folder laid out like this:</p>
+<div class="highlight"><pre><code>my_tracts/
+├── left_hem/             tracts in the left hemisphere
+│   ├── ILF_L.trk.gz
+│   └── AF_L.trk.gz
+├── right_hem/            tracts in the right hemisphere
+│   ├── ILF_R.trk.gz
+│   └── AF_R.trk.gz
+├── bilateral/            optional: midline tracts such as the corpus callosum
+│   └── CC.trk.gz
+└── my_template.fib.gz    the template brain</code></pre></div>
+<ul>
+  <li>The folder names <code>left_hem</code>, <code>right_hem</code>, and <code>bilateral</code> must be spelled exactly like this. Files elsewhere are ignored.</li>
+  <li>The folder tells tract-plotter which hemisphere's view to draw the tract in. Midline tracts in <code>bilateral</code> appear in both.</li>
+  <li>End file names with <code>_L</code> / <code>_R</code> (or <code>L</code> / <code>R</code>). The names to type are then <code>ILF_L</code> for one side and <code>ILF</code> for both.</li>
+  <li>If there is exactly one <code>.fib.gz</code> file in the folder, it is used automatically. If there are several, choose one with <code>--fib</code>.</li>
+</ul>
+
+<h2>Step 1: Share the tract folder with the container</h2>
+<p>The container can only see folders you share with it. There are two ways to share your tract folder.</p>
+<h3>Easiest: put it inside your project folder</h3>
+<p>Move or copy <code>my_tracts</code> into your project folder. Your project folder is already shared as <code>/work</code>, so the tracts are at <code>/work/my_tracts</code> and nothing else changes.</p>
+<div class="highlight"><pre><code>my_project/
+├── my_tracts/        &larr; your tract folder
+├── my_metrics.csv
+└── results/</code></pre></div>
+<h3>Or share it separately</h3>
+<p>If the tracts live somewhere else, such as a shared drive, add a second <code>-v</code>. This makes <code>$HOME/my_tracts</code> on your computer appear as <code>/data/my_tracts</code> inside the container:</p>
+<div class="highlight"><pre><code>-v "$HOME/my_tracts":/data/my_tracts:ro</code></pre></div>
+<p>The <code>:ro</code> at the end means read-only, so the container cannot change your tract files. The examples below use this form. If you went with the easy way, drop that line and write <code>/work/my_tracts</code> wherever you see <code>/data/my_tracts</code>.</p>
+
+<h2>Step 2: List your tracts</h2>
+<p>Check that tract-plotter finds your files and see which names to type:</p>
+<div class="highlight"><pre><code>docker run --rm \
+  -v "$HOME/my_tracts":/data/my_tracts:ro \
+  tract-plotter list-tracts --trk-dir /data/my_tracts</code></pre></div>
+<p>The output shows how many tracts were found, which template will be used, and the name of each tract. If it says <em>&ldquo;No .trk.gz or .tt.gz files&rdquo;</em>, check the folder names from the layout above.</p>
+
+<h2>Step 3: Make a figure</h2>
+<p>Use <code>--trk-dir</code> instead of <code>--atlas</code>. Everything else works the same as with the built-in atlases, including all the <a href="colors.html">color options</a>.</p>
+<h3>Your tracts, a built-in color</h3>
+<div class="highlight"><pre><code>docker run --rm \
+  -v "$PWD":/work \
+  -v "$HOME/my_tracts":/data/my_tracts:ro \
+  tract-plotter render-tracts \
+  --trk-dir /data/my_tracts \
+  --tracts ILF_L,AF_L \
+  --color steelblue \
+  --output-name my_tracts</code></pre></div>
+<p>Two folders are shared here: <code>-v "$PWD":/work</code> is your project folder, where the figure goes, and the second <code>-v</code> is your tracts.</p>
+<h3>Your tracts, your colors</h3>
+<p>Put a table with tract names and colors in your project folder:</p>
+<div class="highlight"><div class="label">my_colors.csv</div><pre><code>Tract_Short_Name,color
+ILF_L,#7B3294
+AF_L,#008837
+UF_L,darkorange</code></pre></div>
+<div class="highlight"><pre><code>docker run --rm \
+  -v "$PWD":/work \
+  -v "$HOME/my_tracts":/data/my_tracts:ro \
+  tract-plotter render-tracts \
+  --trk-dir /data/my_tracts \
+  --values-csv /work/my_colors.csv \
+  --color-column color \
+  --output-name my_colors</code></pre></div>
+<p>This figure was made from a copy of the HCP1065 tract folder shared this way. All three tracts are in the left hemisphere, so there is one row.</p>
+<figure class="medium"><img src="images/own_tracts_own_colors.jpg" alt="Left ILF in purple, AF in green, and UF in orange, with a legend of long tract names" loading="lazy"></figure>
+<h3>Your tracts, your numbers</h3>
+<p>Same idea, with a column of values and a colormap:</p>
+<div class="highlight"><pre><code>docker run --rm \
+  -v "$PWD":/work \
+  -v "$HOME/my_tracts":/data/my_tracts:ro \
+  tract-plotter render-tracts \
+  --trk-dir /data/my_tracts \
+  --values-csv /work/my_metrics.csv \
+  --values-column metric \
+  --colormap magma \
+  --output-name my_metrics</code></pre></div>
+<figure class="medium">
+  <img src="images/own_tracts_own_numbers.jpg" alt="Tracts from a mounted folder colored by a value with the magma colormap, lateral and medial views of both hemispheres" loading="lazy">
+  <figcaption>Tracts from your own folder, colored by the <code>metric</code> column with magma</figcaption>
+</figure>
+<h3>Several templates in the folder</h3>
+<p>Add <code>--fib</code> with the full path inside the container:</p>
+<div class="highlight"><pre><code>--fib /data/my_tracts/my_template.fib.gz</code></pre></div>
+
+<h2>In a Python script</h2>
+<p>Point <code>trk_dir</code> and <code>fib_file</code> at your folder. <a href="python.html">Write your own Python script</a> explains the rest.</p>
+<div class="highlight"><pre><code>viz = TractVisualizer(
+    root_dir="/work",
+    trk_dir="/data/my_tracts",
+    fib_file="/data/my_tracts/my_template.fib.gz",
+    output_dir="/work/results",
+)</code></pre></div>
+
+<h2>Optional: a names spreadsheet</h2>
+<p>Without a spreadsheet, legends show the short names, such as &ldquo;ILF L&rdquo;. To show readable names instead, such as &ldquo;Left Inferior Longitudinal Fasciculus&rdquo;, add <code>abbreviations.xlsx</code> or <code>abbreviations.csv</code> to the top level of your tract folder, next to <code>left_hem</code>:</p>
+<div class="highlight"><pre><code>my_tracts/
+├── abbreviations.xlsx      &larr; the spreadsheet goes here
+├── my_template.fib.gz
+├── left_hem/
+│   ├── AF_L.trk.gz
+│   └── ...
+└── right_hem/
+    ├── AF_R.trk.gz
+    └── ...</code></pre></div>
+<p>It is found automatically, both by <code>render-tracts</code> and in Python. The two built-in atlases come with one each, in the same format. The spreadsheet only changes the legend: you still type the short names.</p>
+<p>Use one row per tract file, with these columns:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Column</th><th>What goes in it</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><code>tract</code></td><td>The tract name without the hemisphere. For your notes only.</td><td><code>Inferior Longitudinal Fasciculus</code></td></tr>
+    <tr><td><code>group</code></td><td>The tract family. For your notes only.</td><td><code>Association</code></td></tr>
+    <tr><td><code>file_stem</code></td><td>The file name without <code>.trk.gz</code> or <code>.tt.gz</code>. Required.</td><td><code>ILF_L</code></td></tr>
+    <tr><td><code>full_name</code></td><td>The name shown in legends. Required.</td><td><code>Left Inferior Longitudinal Fasciculus</code></td></tr>
+    <tr><td><code>short_name</code></td><td>The name you type for this tract. For your notes only.</td><td><code>ILF_L</code></td></tr>
+    <tr><td><code>both_hemispheres</code></td><td>The name that selects both hemispheres. For your notes only.</td><td><code>ILF</code></td></tr>
+    <tr><td><code>hemisphere</code></td><td><code>left</code>, <code>right</code>, or <code>midline</code>. For your notes only.</td><td><code>left</code></td></tr>
+  </tbody>
+</table></div>
+<p>A tract without a row keeps its short name in the legend. To start from an example, copy a built-in atlas's spreadsheet into your project folder:</p>
+<div class="highlight"><pre><code>docker run --rm -v "$PWD":/work tract-plotter \
+  cp /opt/tract_plotter/data/autotrack_2022/abbreviations.xlsx /work/</code></pre></div>
+
+<div class="admonition note">
+  <p class="title">Camera angles for other templates</p>
+  <p>The camera positions and zoom were tuned for the two built-in templates (ICBM152 and HCP1065). Other templates use the HCP1065 settings. Check that the brain is framed well in your first figure.</p>
+</div>
+
+    </article>
+    <footer id="pager"></footer>
+  </div>
+</div>
+</body>
+</html>

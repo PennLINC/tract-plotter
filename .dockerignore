@@ -1,0 +1,8 @@
+results
+data/*
+!data/autotrack_2022
+!data/autotrack_2026
+**/__pycache__
+**/.DS_Store
+**/*.pyc
+.git

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Options and parameters &mdash; tract-plotter</title>
+  <link rel="stylesheet" href="_static/theme.css">
+  <script src="_static/site.js?v=0.1.0" defer></script>
+</head>
+<body data-page="reference.html">
+<nav class="sidebar" id="sidebar" aria-label="Site navigation"></nav>
+<div class="main">
+  <div class="topbar"><button id="menu-toggle" aria-label="Open menu">&#9776;</button>tract-plotter</div>
+  <div class="content">
+    <div class="breadcrumbs" id="breadcrumbs"></div>
+    <article class="document">
+
+<h1>Options and parameters</h1>
+<p class="lead">Complete lists of the command options and Python arguments, for looking things up.</p>
+
+<h2>The docker run pattern</h2>
+<div class="highlight"><pre><code>docker run --rm [-v FOLDER:/PATH ...] tract-plotter COMMAND [OPTIONS]</code></pre></div>
+<div class="table-wrap"><table>
+  <thead><tr><th>COMMAND</th><th>Needs <code>-v "$PWD":/work</code>?</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><code>list-tracts</code></td><td>No, unless you list your own tract folder</td><td>Print tracts, color names, and colormaps</td></tr>
+    <tr><td><code>render-tracts</code></td><td>Yes</td><td>Make a figure</td></tr>
+    <tr><td><code>python my_script.py</code></td><td>Yes</td><td>Run your own script from your folder</td></tr>
+    <tr><td><code>python /opt/tract_plotter/examples/quickstart.py</code></td><td>Yes</td><td>Run the example script</td></tr>
+    <tr><td><code>cp /opt/tract_plotter/... /work/</code></td><td>Yes</td><td>Copy a file out of the container into your folder</td></tr>
+    <tr><td><code>cat /opt/tract_plotter/NOTICE</code></td><td>No</td><td>Print the license and citation notice</td></tr>
+  </tbody>
+</table></div>
+
+<h2>list-tracts options</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Option</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>--atlas 2026</code> / <code>2022</code> / <code>both</code></td><td>Which built-in atlas to list. Default: <code>both</code>.</td></tr>
+    <tr><td><code>--trk-dir PATH</code></td><td>List a tract folder you shared, instead of the built-in atlases</td></tr>
+    <tr><td><code>--colors</code></td><td>List color names and colormaps instead of tracts</td></tr>
+  </tbody>
+</table></div>
+
+<h2>render-tracts options</h2>
+<h3>Which tracts</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Option</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>--atlas 2026</code> or <code>--atlas 2022</code></td><td>Use a built-in atlas. Default: <code>2026</code>.</td></tr>
+    <tr><td><code>--trk-dir PATH</code></td><td>Use your own tract folder instead. It must contain <code>left_hem/</code> and/or <code>right_hem/</code>, plus a <code>.fib.gz</code> template.</td></tr>
+    <tr><td><code>--fib PATH</code></td><td>The template to use, when the folder has more than one</td></tr>
+    <tr><td><code>--names PATH</code></td><td>A tract names spreadsheet (<code>.xlsx</code> or <code>.csv</code>) for the legend. Default: <code>abbreviations.xlsx</code> in the tract folder. Also works with <code>list-tracts</code>. See <a href="atlases.html#change-the-names-in-the-legend">Change the names in the legend</a>.</td></tr>
+    <tr><td><code>--tracts A,B,C</code></td><td>Tract names, separated by commas. Omit it to draw every tract in the atlas, or every row of the CSV.</td></tr>
+  </tbody>
+</table></div>
+<h3>Colors (choose one)</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Option</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>--color C</code></td><td>One color for every tract: a name, <code>'#hex'</code>, or <code>'R G B'</code></td></tr>
+    <tr><td><code>--colors 'C1,C2,...'</code></td><td>One color per name in <code>--tracts</code>, in the same order</td></tr>
+    <tr><td><code>--colormap NAME</code></td><td>A matplotlib colormap. With <code>--tracts</code> only, it is spread across the tracts. With <code>--values-column</code>, it maps your numbers.</td></tr>
+    <tr><td><code>--color-column COL</code></td><td>Take each tract's color from this column of <code>--values-csv</code></td></tr>
+  </tbody>
+</table></div>
+<h3>Your table</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Option</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>--values-csv /work/FILE.csv</code></td><td>A CSV in your shared folder with one row per tract</td></tr>
+    <tr><td><code>--name-column COL</code></td><td>The column with tract names. Default: <code>Tract_Short_Name</code>.</td></tr>
+    <tr><td><code>--values-column COL</code></td><td>The column with the numbers to color by. Use it together with <code>--colormap</code>.</td></tr>
+    <tr><td><code>--value-range MIN MAX</code></td><td>Fix the ends of the colormap instead of using your smallest and largest values, for example <code>-0.5 0.5</code></td></tr>
+    <tr><td><code>--center VALUE</code></td><td>Give this value the middle color of the colormap, for example <code>0</code> to make zero white in coolwarm. Cannot be combined with <code>--value-range</code>.</td></tr>
+  </tbody>
+</table></div>
+<h3>Layout and output</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Option</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>--plot-mode all_tracts</code> / <code>iterative</code></td><td>One figure with every tract (default), or one image per tract</td></tr>
+    <tr><td><code>--view lateral</code> / <code>medial</code></td><td>Show only this view. Default: both views.</td></tr>
+    <tr><td><code>--colorbar-title "TEXT"</code></td><td>Title of the legend or color bar</td></tr>
+    <tr><td><code>--no-colorbar</code></td><td>Leave out the legend or color bar</td></tr>
+    <tr><td><code>--separate-colorbar</code></td><td>Save the legend or color bar as its own image, ending in <code>_colorbar.jpg</code> or <code>_legend.jpg</code></td></tr>
+    <tr><td><code>--output-dir /work/PATH</code></td><td>Where to save. Default: <code>/work/results</code>, the <code>results</code> folder in your project folder.</td></tr>
+    <tr><td><code>--output-name NAME</code></td><td>Start of each file name. Default: <code>tract_render</code>.</td></tr>
+  </tbody>
+</table></div>
+
+<h2>Output file names</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Layout</th><th>File</th></tr></thead>
+  <tbody>
+    <tr><td>Both views, tracts on both sides</td><td><code>NAME_all_hemispheres_grid.jpg</code></td></tr>
+    <tr><td>Both views, tracts on one side only</td><td><code>NAME_left_hemisphere_grid.jpg</code> or <code>NAME_right_hemisphere_grid.jpg</code></td></tr>
+    <tr><td><code>--view lateral</code> or <code>--view medial</code></td><td><code>NAME_both_hemispheres_lateral.jpg</code> or <code>NAME_both_hemispheres_medial.jpg</code></td></tr>
+    <tr><td><code>--plot-mode iterative</code></td><td><code>NAME_&lt;tract file name&gt;.jpg</code></td></tr>
+    <tr><td>Python <code>tract_gradient_plot=True</code></td><td><code>NAME_tract_gradient.jpg</code></td></tr>
+  </tbody>
+</table></div>
+
+<h2>TractVisualizer arguments</h2>
+<div class="highlight"><pre><code>from tract_visualizer import TractVisualizer, resolve_atlas_dir
+
+viz = TractVisualizer(root_dir, trk_dir=None, fib_file=None, output_dir=None,
+                      abbreviations_file=None, dsi_studio_path=None)</code></pre></div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Argument</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>root_dir</code></td><td>Your project folder. In the container, <code>"/work"</code>. Required.</td></tr>
+    <tr><td><code>trk_dir</code></td><td>Folder with <code>left_hem/</code>, <code>right_hem/</code>, and optionally <code>bilateral/</code></td></tr>
+    <tr><td><code>fib_file</code></td><td>Template brain (<code>.fib.gz</code>) for those tracts</td></tr>
+    <tr><td><code>output_dir</code></td><td>Where figures go. Default: <code>root_dir/results/tract_visualization</code>.</td></tr>
+    <tr><td><code>abbreviations_file</code></td><td>Spreadsheet of full names for legends (<code>.xlsx</code> or <code>.csv</code>, with <code>file_stem</code> and <code>full_name</code> columns). Default: <code>abbreviations.xlsx</code> in <code>trk_dir</code>, if present. Typed names always come from file names.</td></tr>
+    <tr><td><code>dsi_studio_path</code></td><td>Leave unset in the container. DSI Studio is found automatically.</td></tr>
+  </tbody>
+</table></div>
+<p><code>resolve_atlas_dir(root_dir, "autotrack_2026")</code> returns the path of a built-in atlas: <code>root_dir/data/autotrack_2026</code> if that folder exists, otherwise the copy in the container.</p>
+
+<h2>visualize_tracts parameters</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Parameter</th><th>Default</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>tract_list</code></td><td><code>None</code></td><td>Tract names (<code>['ILF', 'AF_L']</code>) or <code>'all'</code>. With <code>tract_df</code>, it limits which rows are drawn.</td></tr>
+    <tr><td><code>tract_df</code></td><td><code>None</code></td><td>pandas table with one row per tract</td></tr>
+    <tr><td><code>tract_name_column</code></td><td><code>'Tract_Short_Name'</code></td><td>Column of <code>tract_df</code> with tract names</td></tr>
+    <tr><td><code>values_column</code></td><td><code>None</code></td><td>Column with numbers to color by</td></tr>
+    <tr><td><code>color_scheme</code></td><td><code>'coolwarm'</code></td><td>Colormap name</td></tr>
+    <tr><td><code>color_column</code></td><td><code>None</code></td><td>Column with one color per row: names, hex codes, or RGB tuples. Draws a color bar built from those colors.</td></tr>
+    <tr><td><code>single_color</code></td><td><code>None</code></td><td>One color for all tracts, or a list with one per tract. Draws a legend with tract names.</td></tr>
+    <tr><td><code>plot_mode</code></td><td><code>'iterative'</code></td><td><code>'iterative'</code>: one image per tract. <code>'all_tracts'</code>: one figure.</td></tr>
+    <tr><td><code>view</code></td><td><code>'lateral'</code></td><td><code>'lateral'</code> or <code>'medial'</code>. In gradient plots, a list with one view per tract.</td></tr>
+    <tr><td><code>grid_orientation</code></td><td><code>None</code></td><td><code>'vertical'</code> or <code>'horizontal'</code> shows lateral and medial together. In <code>all_tracts</code> mode, both views are drawn when this is <code>None</code>.</td></tr>
+    <tr><td><code>tract_gradient_plot</code></td><td><code>False</code></td><td>Draw a row of tracts ordered by value</td></tr>
+    <tr><td><code>gradient_n_tracts</code></td><td><code>10</code></td><td>How many tracts the gradient row picks, when <code>tract_list</code> is not given</td></tr>
+    <tr><td><code>colorbar</code></td><td><code>False</code></td><td><code>True</code> adds a legend or color bar below the figure. <code>'separate'</code> saves it as its own image instead.</td></tr>
+    <tr><td><code>colorbar_title</code></td><td><code>None</code></td><td>Title for it. Default: taken from the column or colormap name.</td></tr>
+    <tr><td><code>value_range_override</code></td><td><code>None</code></td><td><code>(min, max)</code> for the colormap, for example to share one scale across figures</td></tr>
+    <tr><td><code>colormap_center</code></td><td><code>None</code></td><td>Value that gets the middle color of the colormap, for example <code>0</code>. The range becomes symmetric around it.</td></tr>
+    <tr><td><code>output_name</code></td><td><code>'tract_visualization'</code></td><td>Start of the file names</td></tr>
+    <tr><td><code>output_dir</code></td><td><code>None</code></td><td>Save somewhere other than the <code>output_dir</code> given to <code>TractVisualizer</code></td></tr>
+    <tr><td><code>include_bilateral</code></td><td><code>True</code></td><td>Also look for tracts in <code>bilateral/</code></td></tr>
+    <tr><td><code>keep_csv</code>, <code>keep_color_files</code>, <code>cleanup_renamed_files</code></td><td></td><td>Keep the temporary files DSI Studio uses, for troubleshooting</td></tr>
+  </tbody>
+</table></div>
+
+<h2>Other methods</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Method</th><th>Returns</th></tr></thead>
+  <tbody>
+    <tr><td><code>viz.get_available_tracts()</code></td><td>List of all tract file names (without extension)</td></tr>
+    <tr><td><code>viz.validate_tract_names(names)</code></td><td><code>{'valid': [...], 'invalid': [...]}</code></td></tr>
+  </tbody>
+</table></div>
+
+    </article>
+    <footer id="pager"></footer>
+  </div>
+</div>
+</body>
+</html>

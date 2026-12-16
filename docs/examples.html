@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python examples (quickstart) &mdash; tract-plotter</title>
+  <link rel="stylesheet" href="_static/theme.css">
+  <script src="_static/site.js?v=0.1.0" defer></script>
+</head>
+<body data-page="examples.html">
+<nav class="sidebar" id="sidebar" aria-label="Site navigation"></nav>
+<div class="main">
+  <div class="topbar"><button id="menu-toggle" aria-label="Open menu">&#9776;</button>tract-plotter</div>
+  <div class="content">
+    <div class="breadcrumbs" id="breadcrumbs"></div>
+    <article class="document">
+
+<h1>Python examples (quickstart)</h1>
+<p class="lead">The container includes <code>quickstart.py</code>, a script with five examples of the Python interface. This page goes through it piece by piece and shows the figures it makes.</p>
+<p>You can also read or download the script and its example table (<code>metrics.csv</code>) on GitHub, in the repository's <a href="https://github.com/OWNER/REPO/tree/main/examples"><code>examples</code> folder</a>.</p>
+
+<h2>Run the whole script</h2>
+<p>From your project folder:</p>
+<div class="highlight"><pre><code>docker run --rm -v "$PWD":/work tract-plotter python /opt/tract_plotter/examples/quickstart.py</code></pre></div>
+<p>It makes 15 images in <code>results/quickstart/</code> in your folder. This takes about 7 minutes on an Apple Silicon Mac.</p>
+<p>To change the examples, copy the script into your folder, edit it, and run your copy:</p>
+<div class="highlight"><pre><code>docker run --rm -v "$PWD":/work tract-plotter cp /opt/tract_plotter/examples/quickstart.py /work/
+<span class="c"># edit quickstart.py, then:</span>
+docker run --rm -v "$PWD":/work tract-plotter python quickstart.py</code></pre></div>
+<p>You can also copy just one example below into a new script. Keep the setup section at the top.</p>
+
+<h2>Setup</h2>
+<p>Every script starts by telling the visualizer which atlas to use and where to save figures. <code>os.getcwd()</code> is the folder the script runs in, which is <code>/work</code> (your project folder) in the container.</p>
+<div class="highlight"><pre><code>import os
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+from tract_visualizer import TractVisualizer, resolve_atlas_dir
+
+root_dir = os.getcwd()
+output_dir = os.path.join(root_dir, 'results', 'quickstart')
+
+<span class="c"># True: autotrack_2026 (ICBM152 adult). False: autotrack_2022 (HCP1065).</span>
+USE_2026_ATLAS = True
+
+if USE_2026_ATLAS:
+    trk_dir = resolve_atlas_dir(root_dir, 'autotrack_2026')
+    fib_file = os.path.join(trk_dir, 'ICBM152_adult.fib.gz')
+else:
+    trk_dir = resolve_atlas_dir(root_dir, 'autotrack_2022')
+    fib_file = os.path.join(trk_dir, 'HCP1065.1mm.fib.gz')
+
+viz = TractVisualizer(
+    root_dir=root_dir,
+    trk_dir=trk_dir,
+    fib_file=fib_file,
+    output_dir=output_dir,
+)</code></pre></div>
+<p>Set <code>USE_2026_ATLAS = False</code> to run the same examples on the 2022 atlas. Every tract name used below exists in both atlases.</p>
+<h3>See which tracts are available</h3>
+<div class="highlight"><pre><code>available_tracts = viz.get_available_tracts()
+print(f"Available tracts: {len(available_tracts)}")
+for long_name in available_tracts:
+    print(f"  {long_name} -> {viz._canonical_to_short_name(long_name)}")
+
+<span class="c"># Check names before plotting. 'weird_name' is reported as invalid.</span>
+print(viz.validate_tract_names(['ILF_L', 'AF_L', 'weird_name']))</code></pre></div>
+<p>This prints each file name next to its short name, then:</p>
+<div class="highlight"><pre><code>{'valid': ['ICBM152_adult.Association_InferiorLongitudinalFasciculusL',
+           'ICBM152_adult.Association_ArcuateFasciculusL'],
+ 'invalid': ['weird_name']}</code></pre></div>
+
+<h2>Example 1: One color</h2>
+<p>With the default <code>plot_mode='iterative'</code>, each tract gets its own image, seen from the side.</p>
+<div class="highlight"><pre><code>viz.visualize_tracts(
+    tract_list=['ILF_L', 'AF_L'],
+    single_color='steelblue',
+    output_name='ex1_steelblue',
+    colorbar=True,
+)</code></pre></div>
+<figure class="small"><img src="images/qs_ex1_single.jpg" alt="Left ILF in steelblue, lateral view" loading="lazy"><figcaption>One of the two images: ex1_steelblue_ICBM152_adult.Association_InferiorLongitudinalFasciculusL.jpg</figcaption></figure>
+<p>Names without <code>_L</code> or <code>_R</code> select both hemispheres. <code>plot_mode='all_tracts'</code> puts them all in one figure:</p>
+<div class="highlight"><pre><code>viz.visualize_tracts(
+    tract_list=['ILF', 'AF'],
+    single_color='steelblue',
+    plot_mode='all_tracts',
+    output_name='ex1_steelblue_bilateral',
+    colorbar=True,
+)</code></pre></div>
+<figure class="medium"><img src="images/qs_ex1_bilateral.jpg" alt="ILF and AF in both hemispheres, lateral and medial" loading="lazy"></figure>
+
+<h2>Example 2: A color of your choice for each tract</h2>
+<p>Give <code>single_color</code> a list with one color per entry in <code>tract_list</code>. You can mix hex codes, names, and RGB tuples.</p>
+<div class="highlight"><pre><code>viz.visualize_tracts(
+    tract_list=['ILF', 'AF', 'UF'],
+    single_color=['#4E79A7', 'darkorange', (89, 161, 79)],
+    plot_mode='all_tracts',
+    output_name='ex2_own_colors',
+    colorbar=True,
+)</code></pre></div>
+<figure class="medium"><img src="images/qs_ex2_own_colors.jpg" alt="ILF blue, AF orange, UF green in both hemispheres" loading="lazy"></figure>
+
+<h2>Example 3: Color tracts by your own numbers</h2>
+<p>Put your values in a pandas table. Here it is typed in the script. Usually you would read it from a file with <code>pd.read_csv('my_metrics.csv')</code>.</p>
+<div class="highlight"><pre><code>my_data = pd.DataFrame({
+    'Tract_Short_Name': ['ILF_L', 'AF_L', 'UF_L', 'IFOF_L'],
+    'My_Metric': [0.8, 0.3, 0.6, 0.4],
+})</code></pre></div>
+<p>The same table can be drawn three ways. <strong>One image per tract:</strong></p>
+<div class="highlight"><pre><code>viz.visualize_tracts(
+    tract_df=my_data,
+    values_column='My_Metric',
+    plot_mode='iterative',
+    color_scheme='viridis',
+    output_name='ex3_per_tract',
+    colorbar=True,
+)</code></pre></div>
+<figure class="small"><img src="images/qs_ex3_per_tract.jpg" alt="Left ILF in yellow with a viridis color bar" loading="lazy"><figcaption>The ILF image. Its value, 0.8, is the highest, so it is yellow.</figcaption></figure>
+<p><strong>One image per tract, lateral and medial stacked</strong>, using <code>grid_orientation</code>:</p>
+<div class="highlight"><pre><code>viz.visualize_tracts(
+    tract_df=my_data,
+    values_column='My_Metric',
+    plot_mode='iterative',
+    color_scheme='viridis',
+    grid_orientation='vertical',  <span class="c"># or 'horizontal'</span>
+    output_name='ex3_per_tract_grid',
+    colorbar=True,
+)</code></pre></div>
+<figure class="small"><img src="images/qs_ex3_per_tract_grid.jpg" alt="Left AF in dark purple, lateral above medial" loading="lazy"><figcaption>The AF image. Its value is 0.3, the lowest.</figcaption></figure>
+<p><strong>All tracts in one figure:</strong></p>
+<div class="highlight"><pre><code>viz.visualize_tracts(
+    tract_df=my_data,
+    values_column='My_Metric',
+    plot_mode='all_tracts',
+    color_scheme='viridis',
+    output_name='ex3_all_tracts',
+    colorbar=True,
+)</code></pre></div>
+<figure class="medium"><img src="images/qs_ex3_all_tracts.jpg" alt="Four left-hemisphere tracts colored by value, lateral and medial" loading="lazy"><figcaption>All four tracts are in the left hemisphere, so the figure has a single row.</figcaption></figure>
+
+<h2>Example 4: Every tract, with colors you computed yourself</h2>
+<p>This example gives every tract a random value, turns the values into colors with the <code>magma</code> colormap, and passes those colors in a column. Use this approach when you need full control over how numbers become colors.</p>
+<div class="highlight"><pre><code>rng = np.random.default_rng(0)
+all_tracts_data = pd.DataFrame({
+    'Tract_Short_Name': available_tracts,
+    'My_Metric': rng.random(len(available_tracts)),
+})
+all_tracts_data = all_tracts_data.sort_values(by='My_Metric', ascending=False).reset_index(drop=True)
+
+<span class="c"># Colors are computed after sorting, so each row keeps the color of its value.</span>
+cmap = plt.colormaps['magma']
+min_val, max_val = all_tracts_data['My_Metric'].min(), all_tracts_data['My_Metric'].max()
+normalized_values = (all_tracts_data['My_Metric'] - min_val) / (max_val - min_val)
+<span class="c"># RGB tuples in 0-1. Matplotlib color names or hex codes work too.</span>
+all_tracts_data['Colors'] = [cmap(val)[:3] for val in normalized_values]
+
+viz.visualize_tracts(
+    tract_df=all_tracts_data,
+    tract_name_column='Tract_Short_Name',
+    values_column='My_Metric',
+    color_column='Colors',
+    plot_mode='all_tracts',
+    output_name='ex4_all_tracts_custom_colors',
+    colorbar=True,
+)</code></pre></div>
+<p><code>color_column</code> sets the colors. <code>values_column</code> labels the color bar with the values.</p>
+<figure class="medium"><img src="images/qs_ex4_all_tracts.jpg" alt="All 61 tracts of the 2026 atlas colored with magma" loading="lazy"></figure>
+
+<h2>Example 5: A row of tracts ordered by value</h2>
+<p><code>tract_gradient_plot=True</code> picks evenly spaced tracts along your values and shows them side by side, from the lowest value to the highest. It reuses the table from example 4.</p>
+<div class="highlight"><pre><code>viz.visualize_tracts(
+    tract_df=all_tracts_data,
+    values_column='My_Metric',
+    tract_gradient_plot=True,
+    gradient_n_tracts=4,  <span class="c"># 4 evenly spaced tracts along My_Metric</span>
+    color_scheme='viridis',
+    output_name='ex5_gradient',
+    colorbar=True,
+)</code></pre></div>
+<figure><img src="images/qs_ex5_gradient.jpg" alt="Four tracts in a row from low to high value: right IFOF, right AF, right PAT, left MLF" loading="lazy"></figure>
+<p>To choose the tracts yourself, pass <code>tract_list=[...]</code>. To give each tract its own view, pass a list of views, such as <code>view=['lateral', 'medial', 'lateral']</code>.</p>
+
+<h2>Output file names</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Layout</th><th>File name</th></tr></thead>
+  <tbody>
+    <tr><td><code>plot_mode='iterative'</code></td><td><code>NAME_&lt;tract file name&gt;.jpg</code>, one per tract</td></tr>
+    <tr><td><code>plot_mode='all_tracts'</code></td><td><code>NAME_all_hemispheres_grid.jpg</code>, or <code>NAME_left_hemisphere_grid.jpg</code> / <code>NAME_right_hemisphere_grid.jpg</code> when every tract is on one side</td></tr>
+    <tr><td><code>tract_gradient_plot=True</code></td><td><code>NAME_tract_gradient.jpg</code></td></tr>
+  </tbody>
+</table></div>
+
+    </article>
+    <footer id="pager"></footer>
+  </div>
+</div>
+</body>
+</html>

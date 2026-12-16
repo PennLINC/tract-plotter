@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Install and make your first figure &mdash; tract-plotter</title>
+  <link rel="stylesheet" href="_static/theme.css">
+  <script src="_static/site.js?v=0.1.0" defer></script>
+</head>
+<body data-page="getting-started.html">
+<nav class="sidebar" id="sidebar" aria-label="Site navigation"></nav>
+<div class="main">
+  <div class="topbar"><button id="menu-toggle" aria-label="Open menu">&#9776;</button>tract-plotter</div>
+  <div class="content">
+    <div class="breadcrumbs" id="breadcrumbs"></div>
+    <article class="document">
+
+<h1>Install and make your first figure</h1>
+<p class="lead">This page takes you from nothing installed to your first tract figure. It takes about 15 minutes, most of which is the download.</p>
+
+<h2>What you need</h2>
+<ul>
+  <li>A Mac, Windows, or Linux computer.</li>
+  <li>About <strong>20 GB of free disk space</strong>. The container takes about 14 GB, mostly because it includes the full DSI Studio program.</li>
+  <li>A terminal: <em>Terminal</em> on Mac, <em>PowerShell</em> on Windows, or any shell on Linux. You only need to type or paste commands and press <kbd>Enter</kbd>.</li>
+</ul>
+<p>The container is based on DSI Studio version &ldquo;Hou&rdquo;, compiled 2025-05-27 (Docker image <code>dsistudio/dsistudio:hou-2025-05-27</code>). Figures made with another DSI Studio version may look slightly different.</p>
+
+<h2>Step 1: Install Docker</h2>
+<p>Docker is the free program that runs containers.</p>
+<ol>
+  <li>Download <a href="https://docs.docker.com/get-docker/">Docker Desktop</a> for your computer and install it.</li>
+  <li>Open Docker Desktop. Wait until it says Docker is running. On a Mac, a whale icon appears in the menu bar.</li>
+  <li>Open a terminal and check that Docker answers:
+    <div class="highlight"><pre><code>docker --version</code></pre></div>
+    You should see something like <code>Docker version 27.3.1</code>. If you see &ldquo;command not found&rdquo; or &ldquo;Cannot connect to the Docker daemon&rdquo;, Docker Desktop is not running yet.</li>
+</ol>
+
+<h2>Step 2: Download the tract-plotter container</h2>
+<p>Run these two commands. The first downloads the container, which can take a while. The second gives it the short name <code>tract-plotter</code>, which every command in this guide uses.</p>
+<div class="highlight"><pre><code>docker pull --platform linux/amd64 ghcr.io/OWNER/REPO:latest
+docker tag ghcr.io/OWNER/REPO:latest tract-plotter</code></pre></div>
+<div class="admonition note">
+  <p class="title">Mac with an Apple chip (M1, M2, M3, M4)</p>
+  <p>The container is built for Intel and AMD processors, because that is the only version of DSI Studio inside it. Docker translates it for your Mac automatically. You may see a warning that says <em>&ldquo;The requested image's platform (linux/amd64) does not match the detected host platform&rdquo;</em>. You can ignore it. Figures still come out the same. They just take a little longer, about 25 seconds each.</p>
+</div>
+
+<h2>Step 3: Make a folder for your project</h2>
+<p>Create a folder for your figures and move into it. Run every tract-plotter command from inside this folder, because it is the folder the container can see.</p>
+<div class="highlight"><pre><code>mkdir my_tract_figures
+cd my_tract_figures</code></pre></div>
+
+<h2>Step 4: Make your first figure</h2>
+<p>Copy this command, paste it into the terminal, and press <kbd>Enter</kbd>. It draws the inferior longitudinal fasciculus (ILF) and arcuate fasciculus (AF) in both hemispheres, in the color <code>steelblue</code>.</p>
+<div class="highlight"><pre><code>docker run --rm -v "$PWD":/work tract-plotter render-tracts \
+  --tracts ILF,AF \
+  --color steelblue \
+  --output-name first_figure</code></pre></div>
+<p>The backslash <code>\</code> at the end of a line means &ldquo;the command continues on the next line&rdquo;. You can also type everything on one line.</p>
+<p>What you will see in the terminal:</p>
+<ol>
+  <li>A block titled <em>Citations and acknowledgements</em>. This is the license notice for DSI Studio and the atlases. It is printed every time.</li>
+  <li>Progress messages from DSI Studio as it loads and photographs the tracts.</li>
+  <li>A last line that says <code>JPEG files are in /work/results</code>.</li>
+</ol>
+<p>Now look in your folder. There is a new <code>results</code> folder containing <code>first_figure_all_hemispheres_grid.jpg</code>:</p>
+<figure class="medium">
+  <img src="images/bundled_one_color.jpg" alt="ILF and AF in steelblue. Top row left hemisphere, bottom row right hemisphere; lateral view on the left, medial view on the right." loading="lazy">
+  <figcaption>Top row: left hemisphere. Bottom row: right hemisphere. Left column: lateral view (from the side). Right column: medial view (from the middle).</figcaption>
+</figure>
+<p>That is the whole workflow. Every other figure is a variation of this command.</p>
+
+<h2>Understanding the command</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Part</th><th>What it means</th></tr></thead>
+  <tbody>
+    <tr><td><code>docker run</code></td><td>Start the container.</td></tr>
+    <tr><td><code>--rm</code></td><td>Remove the container when it finishes, so it does not pile up on your disk. Your figures are kept because they were saved in your folder.</td></tr>
+    <tr><td><code>-v "$PWD":/work</code></td><td>Share your current folder with the container (<code>$PWD</code> means &ldquo;the folder I am in&rdquo;). Inside the container this folder is called <code>/work</code>. Without this part, the container cannot read your files or save figures where you can find them.</td></tr>
+    <tr><td><code>tract-plotter</code></td><td>The name of the container, from step 2.</td></tr>
+    <tr><td><code>render-tracts</code></td><td>The command to run inside the container. <code>render-tracts</code> makes a figure. <code>list-tracts</code> lists tracts and colors. <code>python my_plot.py</code> runs your own script.</td></tr>
+    <tr><td><code>--tracts ILF,AF</code></td><td>Which tracts to draw, separated by commas with no spaces. A name without <code>_L</code> or <code>_R</code> means both hemispheres.</td></tr>
+    <tr><td><code>--color steelblue</code></td><td>The color to use. See <a href="colors.html">Colors and colormaps</a>.</td></tr>
+    <tr><td><code>--output-name first_figure</code></td><td>The start of the file name. Figures go to <code>results/</code> in your folder unless you choose another place with <code>--output-dir</code>.</td></tr>
+  </tbody>
+</table></div>
+
+<h2>Check what is available</h2>
+<p>These two commands only print information, so they do not need the <code>-v</code> part:</p>
+<div class="highlight"><pre><code><span class="c"># every tract in both built-in atlases</span>
+docker run --rm tract-plotter list-tracts
+
+<span class="c"># every color name and colormap</span>
+docker run --rm tract-plotter list-tracts --colors</code></pre></div>
+<p><a href="atlases.html">Atlases and tract names</a> and <a href="colors.html">Colors and colormaps</a> explain the output and also show the same lists as tables.</p>
+
+<h2>Windows</h2>
+<div class="admonition warning">
+  <p class="title">Not tested yet</p>
+  <p>The Windows, Linux, and Apptainer instructions below have not been tested. Everything else in this guide was tested on a Mac. If something here does not work, please open an issue on GitHub.</p>
+</div>
+<p>The commands in this guide are written for Mac and Linux terminals. In <strong>PowerShell</strong>, make two changes:</p>
+<ul>
+  <li>Write <code>${PWD}</code> instead of <code>"$PWD"</code>.</li>
+  <li>Put the command on one line, or end continued lines with a backtick <code>`</code> instead of <code>\</code>.</li>
+</ul>
+<div class="highlight"><div class="label">PowerShell</div><pre><code>docker run --rm -v ${PWD}:/work tract-plotter render-tracts --tracts ILF,AF --color steelblue --output-name first_figure</code></pre></div>
+<p>In the older <em>Command Prompt</em>, use <code>%cd%</code> instead of <code>"$PWD"</code>. Another option is to install <a href="https://learn.microsoft.com/windows/wsl/install">WSL</a> and use the commands exactly as written.</p>
+
+<h2>Linux</h2>
+<p>On Linux, files the container creates belong to the <code>root</code> user unless you say otherwise. Add <code>--user "$(id -u):$(id -g)"</code> so the figures belong to you:</p>
+<div class="highlight"><pre><code>docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/work tract-plotter render-tracts \
+  --tracts ILF,AF --color steelblue --output-name first_figure</code></pre></div>
+<p>If Docker asks for <code>sudo</code>, ask your administrator to add you to the <code>docker</code> group, or follow Docker's <a href="https://docs.docker.com/engine/install/linux-postinstall/">post-installation steps</a>.</p>
+
+<h2>On a computing cluster (Apptainer)</h2>
+<div class="admonition warning">
+  <p class="title">Not tested yet</p>
+  <p>These Apptainer instructions have not been tested. If something here does not work, please open an issue on GitHub.</p>
+</div>
+<p>Most clusters do not allow Docker but do have <a href="https://apptainer.org/">Apptainer</a> (formerly Singularity), which can run the same container. First convert it into a single file. This only needs to happen once and takes a while:</p>
+<div class="highlight"><pre><code>apptainer build tract-plotter.sif docker://ghcr.io/OWNER/REPO:latest</code></pre></div>
+<p>Then run commands from your project folder. <code>--bind "$PWD":/work</code> shares the folder, like <code>-v</code> does in Docker. <code>/opt/tract_plotter/entrypoint.sh</code> starts the invisible screen that DSI Studio needs for its pictures:</p>
+<div class="highlight"><pre><code>apptainer exec --bind "$PWD":/work --pwd /work tract-plotter.sif \
+  /opt/tract_plotter/entrypoint.sh \
+  render-tracts --tracts ILF,AF --color steelblue --output-name first_figure</code></pre></div>
+<p>Listing tracts does not need the screen:</p>
+<div class="highlight"><pre><code>apptainer exec tract-plotter.sif list-tracts</code></pre></div>
+<div class="admonition tip">
+  <p class="title">Tip</p>
+  <p>If <code>apptainer build</code> runs out of space, point its temporary folder somewhere with room, for example <code>export APPTAINER_TMPDIR=/scratch/$USER/tmp</code> before building.</p>
+</div>
+
+<h2>Next steps</h2>
+<ul>
+  <li><a href="atlases.html">Atlases and tract names</a>: find the tracts you want.</li>
+  <li><a href="command-line.html">Make figures with render-tracts</a>: one color, a color per tract, or colors from your own numbers.</li>
+  <li><a href="python.html">Write your own Python script</a>: when you need more control.</li>
+</ul>
+
+    </article>
+    <footer id="pager"></footer>
+  </div>
+</div>
+</body>
+</html>

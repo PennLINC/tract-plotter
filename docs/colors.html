@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Colors and colormaps &mdash; tract-plotter</title>
+  <link rel="stylesheet" href="_static/theme.css">
+  <script src="_static/site.js?v=0.1.0" defer></script>
+  <style>
+    .swatches { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1.3rem; padding: 0; list-style: none; }
+    .swatches li { display: flex; align-items: center; gap: 0.4rem; margin: 0; font-size: 0.85rem; }
+    .swatches span { display: inline-block; width: 1.3rem; height: 1.3rem; border: 1px solid #ccc; }
+  </style>
+</head>
+<body data-page="colors.html">
+<nav class="sidebar" id="sidebar" aria-label="Site navigation"></nav>
+<div class="main">
+  <div class="topbar"><button id="menu-toggle" aria-label="Open menu">&#9776;</button>tract-plotter</div>
+  <div class="content">
+    <div class="breadcrumbs" id="breadcrumbs"></div>
+    <article class="document">
+
+<h1>Colors and colormaps</h1>
+<p class="lead">You can use the colors that come with the container, or your own. This page explains the ways to color tracts and how to write each kind of color.</p>
+
+<h2>Five ways to color tracts</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>What you want</th><th>With <code>render-tracts</code></th><th>In a Python script</th></tr></thead>
+  <tbody>
+    <tr><td>The same color for every tract</td><td><code>--color steelblue</code></td><td><code>single_color='steelblue'</code></td></tr>
+    <tr><td>A color you choose for each tract</td><td><code>--tracts ILF,AF --colors 'red,#4E79A7'</code></td><td><code>single_color=['red', '#4E79A7']</code></td></tr>
+    <tr><td>Colors listed in your own table</td><td><code>--values-csv /work/t.csv --color-column color</code></td><td>Read the table, then pass its color column as <code>single_color</code></td></tr>
+    <tr><td>A colormap spread evenly over a list of tracts</td><td><code>--tracts ILF,AF,UF --colormap viridis</code></td><td><code>tract_list=[...], color_scheme='viridis'</code></td></tr>
+    <tr><td>A colormap driven by your own numbers</td><td><code>--values-csv /work/t.csv --values-column metric --colormap viridis</code></td><td><code>tract_df=table, values_column='metric', color_scheme='viridis'</code></td></tr>
+  </tbody>
+</table></div>
+<p>Pick one of these per figure. <a href="command-line.html">Make figures with render-tracts</a> has a complete command and an example figure for each.</p>
+
+<h2>How to write a color</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Kind</th><th>Example</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>A color name</td><td><code>steelblue</code>, <code>darkorange</code>, <code>teal</code></td><td>Any of the 148 matplotlib / CSS names. See <a href="#named-colors">below</a>.</td></tr>
+    <tr><td>A hex code</td><td><code>#4E79A7</code></td><td>The usual way to give an exact color, for example from your lab's palette. In the terminal, put quotes around it: <code>'#4E79A7'</code>. Otherwise the shell treats <code>#</code> as the start of a comment.</td></tr>
+    <tr><td>Red, green, blue (0&ndash;255)</td><td><code>'255 80 40'</code></td><td>Three numbers separated by spaces, inside quotes.</td></tr>
+    <tr><td>An RGB tuple (Python only)</td><td><code>(255, 80, 40)</code> or <code>(1.0, 0.31, 0.16)</code></td><td>Values from 0 to 255, or from 0 to 1.</td></tr>
+  </tbody>
+</table></div>
+
+<h2>Named colors</h2>
+<p>A few popular names:</p>
+<ul class="swatches">
+  <li><span style="background:steelblue"></span>steelblue</li>
+  <li><span style="background:darkorange"></span>darkorange</li>
+  <li><span style="background:seagreen"></span>seagreen</li>
+  <li><span style="background:crimson"></span>crimson</li>
+  <li><span style="background:mediumpurple"></span>mediumpurple</li>
+  <li><span style="background:goldenrod"></span>goldenrod</li>
+  <li><span style="background:teal"></span>teal</li>
+  <li><span style="background:slategray"></span>slategray</li>
+  <li><span style="background:tomato"></span>tomato</li>
+  <li><span style="background:royalblue"></span>royalblue</li>
+</ul>
+<p>Matplotlib's <a href="https://matplotlib.org/stable/gallery/color/named_colors.html">named color chart</a> shows them all. To print every name the container knows, along with the colormaps, run:</p>
+<div class="highlight"><pre><code>docker run --rm tract-plotter list-tracts --colors</code></pre></div>
+
+<h2>Colormaps</h2>
+<p>A colormap turns numbers into colors: low values get the color on the left of the strip, and high values get the color on the right. Some common choices:</p>
+<figure class="medium">
+  <img src="images/colormaps.png" alt="Color strips for viridis, plasma, magma, inferno, cividis, Blues, Reds, Purples, coolwarm, RdBu_r, PuOr, PRGn, and Spectral" loading="lazy">
+</figure>
+<ul>
+  <li><strong>Sequential</strong> colormaps (viridis, magma, Blues, and so on) suit values that go from low to high, such as age or FA.</li>
+  <li><strong>Diverging</strong> colormaps (coolwarm, RdBu_r, and so on) suit values that can be negative or positive, such as effect sizes. Add <code>--center 0</code> so that zero gets the middle color (white in coolwarm). In Python, use <code>colormap_center=0</code>. To set both ends yourself instead, use <code>--value-range -0.5 0.5</code> (<code>value_range_override=(-0.5, 0.5)</code> in Python).</li>
+  <li>Add <code>_r</code> to any name to reverse it: <code>viridis_r</code> runs from yellow to purple.</li>
+</ul>
+<p>The container has all of matplotlib's colormaps. They are shown in matplotlib's <a href="https://matplotlib.org/stable/users/explain/colors/colormaps.html">colormap reference</a>, and <code>list-tracts --colors</code> prints their names.</p>
+
+<h3>Make your own colormap</h3>
+<p>You can also build a colormap from colors you choose. The colors are blended smoothly from the first to the last, so low values get the first color and high values the last. This only works in a <a href="python.html">Python script</a>, not with <code>render-tracts</code>.</p>
+<figure class="medium">
+  <img src="images/home_all_tracts_custom.jpg" alt="Every tract in the 2026 atlas in a custom purple-blue-green colormap" loading="lazy">
+  <figcaption>Every tract in the 2026 atlas, in a colormap made from purple, steel blue, and light green</figcaption>
+</figure>
+<p>Give your colormap a name, then use that name as <code>color_scheme</code>. The full script is in <a href="python.html#use-your-own-colormap">Use your own colormap</a>.</p>
+
+<h2>Your own colors</h2>
+<p>There are two ways to supply your own colors.</p>
+<h3>Type them in the command</h3>
+<p>List one color per tract, in the same order as <code>--tracts</code>. A tract name without a hemisphere, such as <code>ILF</code>, counts as one entry, and both hemispheres get that color.</p>
+<div class="highlight"><pre><code>docker run --rm -v "$PWD":/work tract-plotter render-tracts \
+  --tracts ILF,AF,UF \
+  --colors '#4E79A7,#F28E2B,#59A14F' \
+  --output-name three_colors</code></pre></div>
+<h3>Keep them in a table</h3>
+<p>For many tracts, a table is easier to manage. Make a CSV file in your project folder with a column of tract names and a column of colors. Names, hex codes, or a mix both work:</p>
+<div class="highlight"><div class="label">my_colors.csv</div><pre><code>Tract_Short_Name,color
+ILF_L,#4E79A7
+ILF_R,#4E79A7
+AF_L,darkorange
+AF_R,darkorange</code></pre></div>
+<div class="highlight"><pre><code>docker run --rm -v "$PWD":/work tract-plotter render-tracts \
+  --values-csv /work/my_colors.csv \
+  --color-column color \
+  --output-name my_colors</code></pre></div>
+<p>The table is in your folder, so the container reads it from <code>/work/my_colors.csv</code>. If your name column is called something other than <code>Tract_Short_Name</code>, add <code>--name-column</code> with its name.</p>
+
+<h2>Legends and color bars</h2>
+<ul>
+  <li>When you choose the colors yourself (<code>--color</code>, <code>--colors</code>, or <code>--color-column</code>), the figure gets a <strong>legend</strong> with the tract names.</li>
+  <li>When the colors come from a colormap, the figure gets a <strong>color bar</strong>. With <code>--values-column</code>, the color bar shows your numbers.</li>
+  <li>Use <code>--colorbar-title "Effect size"</code> to label it, or <code>--no-colorbar</code> to leave it out.</li>
+</ul>
+<h3>Save the legend or color bar as its own image</h3>
+<p>For posters and multi-panel figures, it is often easier to place one legend or color bar yourself. Add <code>--separate-colorbar</code>: the brain figure is saved without it, and the legend or color bar is saved next to it as a second image.</p>
+<div class="highlight"><pre><code>docker run --rm -v "$PWD":/work tract-plotter render-tracts \
+  --values-csv /work/my_metrics.csv --values-column metric --colormap viridis \
+  --separate-colorbar \
+  --output-name metrics</code></pre></div>
+<p>This writes <code>results/metrics_all_hemispheres_grid.jpg</code> and <code>results/metrics_all_hemispheres_grid_colorbar.jpg</code>. With your own colors, the second file ends in <code>_legend.jpg</code> instead. In Python, use <code>colorbar='separate'</code>.</p>
+<div class="gallery two-col">
+  <figure>
+    <img src="images/separate_colorbar.jpg" alt="A viridis color bar from 0.3 to 0.8, saved on its own" loading="lazy">
+    <figcaption>A color bar saved on its own</figcaption>
+  </figure>
+  <figure>
+    <img src="images/separate_legend.jpg" alt="A legend with tract names, saved on its own" loading="lazy">
+    <figcaption>A legend saved on its own</figcaption>
+  </figure>
+</div>
+
+    </article>
+    <footer id="pager"></footer>
+  </div>
+</div>
+</body>
+</html>

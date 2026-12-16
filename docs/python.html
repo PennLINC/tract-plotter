@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Write your own Python script &mdash; tract-plotter</title>
+  <link rel="stylesheet" href="_static/theme.css">
+  <script src="_static/site.js?v=0.1.0" defer></script>
+</head>
+<body data-page="python.html">
+<nav class="sidebar" id="sidebar" aria-label="Site navigation"></nav>
+<div class="main">
+  <div class="topbar"><button id="menu-toggle" aria-label="Open menu">&#9776;</button>tract-plotter</div>
+  <div class="content">
+    <div class="breadcrumbs" id="breadcrumbs"></div>
+    <article class="document">
+
+<h1>Write your own Python script</h1>
+<p class="lead"><code>render-tracts</code> covers the common figures. When you want more, such as dozens of figures in one go, data prepared in code, or layouts the command does not offer, write a short Python script and let the container run it. You don't need Python or DSI Studio on your own computer.</p>
+
+<h2>How it works</h2>
+<p>The container already has Python, the <code>tract_visualizer</code> library, DSI Studio, and the atlases. You supply the script. When you run</p>
+<div class="highlight"><pre><code>docker run --rm -v "$PWD":/work tract-plotter python my_plot.py</code></pre></div>
+<p>this is what happens:</p>
+<ol class="steps">
+  <li><strong>Your folder is shared.</strong> <code>-v "$PWD":/work</code> makes your project folder, with your script and your data, appear inside the container as <code>/work</code>.</li>
+  <li><strong>The container starts in that folder</strong> and runs <code>python my_plot.py</code> with its own Python. A path like <code>my_results.csv</code> in your script therefore means the file in your project folder.</li>
+  <li><strong>Your script imports the library</strong> with <code>from tract_visualizer import TractVisualizer</code>. This works because the library is installed in the container, so you don't need a copy.</li>
+  <li><strong>The library calls DSI Studio</strong>, which is also in the container, to take the pictures.</li>
+  <li><strong>Figures are saved under <code>/work</code></strong>, so they appear in your project folder. When the script ends, the container is removed, and your files stay.</li>
+</ol>
+<p>So the answer to &ldquo;can I run my own script in the container?&rdquo; is yes. Put the script in your project folder and run it with <code>python</code> as above.</p>
+
+<h2>Step 1: Get a starting script</h2>
+<p>The quickest start is to copy the example script out of the container into your folder:</p>
+<div class="highlight"><pre><code>docker run --rm -v "$PWD":/work tract-plotter cp /opt/tract_plotter/examples/quickstart.py /work/</code></pre></div>
+<p>You now have <code>quickstart.py</code> in your folder. Open it in any text editor. <a href="examples.html">Python examples</a> walks through it. Or start from the short script in the next step.</p>
+
+<h2>Step 2: Write a script</h2>
+<p>Here is a complete script. It reads a table of effect sizes and draws them with a diverging colormap. Save both files in your project folder.</p>
+<div class="highlight"><div class="label">my_results.csv</div><pre><code>tract,effect_size
+ILF_L,0.42
+ILF_R,0.35
+AF_L,-0.21
+AF_R,-0.10
+UF_L,0.05
+UF_R,0.12
+SLF_L,0.28
+SLF_R,0.31</code></pre></div>
+<div class="highlight"><div class="label">my_plot.py</div><pre><code>import pandas as pd
+
+from tract_visualizer import TractVisualizer, resolve_atlas_dir
+
+<span class="c"># Where the 2026 atlas is inside the container</span>
+trk_dir = resolve_atlas_dir("/work", "autotrack_2026")
+
+viz = TractVisualizer(
+    root_dir="/work",                            <span class="c"># your project folder</span>
+    trk_dir=trk_dir,                             <span class="c"># folder with the tract files</span>
+    fib_file=f"{trk_dir}/ICBM152_adult.fib.gz",  <span class="c"># template brain for those tracts</span>
+    output_dir="/work/figures",                  <span class="c"># figures go to figures/ in your folder</span>
+)
+
+my_data = pd.read_csv("my_results.csv")          <span class="c"># read from your project folder</span>
+
+viz.visualize_tracts(
+    tract_df=my_data,
+    tract_name_column="tract",      <span class="c"># column with tract names</span>
+    values_column="effect_size",    <span class="c"># column with the numbers to color by</span>
+    color_scheme="coolwarm",        <span class="c"># colormap</span>
+    plot_mode="all_tracts",         <span class="c"># all tracts in one figure</span>
+    colorbar=True,
+    colorbar_title="Effect size",
+    output_name="my_effects",
+)</code></pre></div>
+
+<h2>Step 3: Run it</h2>
+<div class="highlight"><pre><code>docker run --rm -v "$PWD":/work tract-plotter python my_plot.py</code></pre></div>
+<p>When it finishes, <code>figures/my_effects_all_hemispheres_grid.jpg</code> is in your folder:</p>
+<figure class="medium"><img src="images/own_script_effects.jpg" alt="Eight tracts colored by effect size with coolwarm" loading="lazy"></figure>
+<div class="admonition tip">
+  <p class="title">Center a diverging colormap on zero</p>
+  <p>In the figure above, the middle (white) of coolwarm sits at 0.1, halfway between the smallest and largest value. To put white at zero, add <code>colormap_center=0</code> to <code>visualize_tracts</code>. The color range then becomes symmetric around zero and reaches your value farthest from it.</p>
+</div>
+
+<h2>Paths inside the container</h2>
+<p>Your script runs inside the container, so it has to use the container's paths:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Path in the container</th><th>What it is</th></tr></thead>
+  <tbody>
+    <tr><td><code>/work</code></td><td>Your project folder. Read your data from here and save figures here.</td></tr>
+    <tr><td><code>/opt/tract_plotter/data/autotrack_2026</code></td><td>The 2026 atlas. Template: <code>ICBM152_adult.fib.gz</code> in the same folder.</td></tr>
+    <tr><td><code>/opt/tract_plotter/data/autotrack_2022</code></td><td>The 2022 atlas. Template: <code>HCP1065.1mm.fib.gz</code>.</td></tr>
+    <tr><td><code>/opt/tract_plotter/examples</code></td><td>The quickstart script and the example table.</td></tr>
+    <tr><td>Any folder you share with another <code>-v</code></td><td>For example your own tracts at <code>/data/my_tracts</code>. See <a href="own-tracts.html">Use your own tract files</a>.</td></tr>
+  </tbody>
+</table></div>
+<p><code>resolve_atlas_dir("/work", "autotrack_2026")</code> is a shortcut that returns the atlas folder. You can also write the path out in full.</p>
+
+<h2>Things to know</h2>
+<ul>
+  <li><strong>Only shared folders are visible.</strong> A path like <code>/Users/me/Desktop/data.csv</code> does not exist inside the container. Copy the file into your project folder, or share its folder with another <code>-v</code>.</li>
+  <li><strong>Save outputs under <code>/work</code>.</strong> Anything saved elsewhere disappears when the container stops.</li>
+  <li><strong>Available packages:</strong> Python 3.8 with numpy, pandas, matplotlib, seaborn, pillow, and openpyxl. If your analysis needs other packages, run that part outside the container, save the results as a CSV, and use the container only for the figures.</li>
+  <li><strong>Each run starts fresh.</strong> Nothing you install or change inside the container is kept for the next run.</li>
+  <li><strong>Several figures per script is fine.</strong> Call <code>visualize_tracts</code> as many times as you like, with a different <code>output_name</code> each time.</li>
+</ul>
+
+<h2>Use your own colormap</h2>
+<p><code>color_scheme</code> takes the name of a colormap. To use colors of your own, build a colormap from them, register it under a name, and pass that name. This script draws every tract in the 2026 atlas, colored by a random value (replace it with your own numbers):</p>
+<div class="highlight"><div class="label">my_colormap.py</div><pre><code>import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from matplotlib.colors import LinearSegmentedColormap
+from tract_visualizer import TractVisualizer, resolve_atlas_dir
+
+# Blend from the first color (low values) to the last (high values).
+plt.colormaps.register(LinearSegmentedColormap.from_list(
+    "my_colormap", ["#5e3c99", "#4682b4", "#a6d96a"]))
+
+atlas = resolve_atlas_dir("/work", "autotrack_2026")
+viz = TractVisualizer(root_dir="/work", trk_dir=atlas,
+                      fib_file=f"{atlas}/ICBM152_adult.fib.gz",
+                      output_dir="/work/results")
+
+tracts = viz.get_available_tracts()
+values = pd.DataFrame({"Tract_Short_Name": tracts,
+                       "metric": np.random.default_rng(1).random(len(tracts))})
+
+viz.visualize_tracts(tract_df=values, values_column="metric",
+                     color_scheme="my_colormap", plot_mode="all_tracts",
+                     output_name="all_custom", colorbar=True)</code></pre></div>
+<div class="highlight"><pre><code>docker run --rm -v "$PWD":/work tract-plotter python my_colormap.py</code></pre></div>
+<p>The figure is saved as <code>results/all_custom_all_hemispheres_grid.jpg</code>. Drawing all 61 tracts takes about 4 minutes on a Mac with an Apple chip.</p>
+<figure class="medium">
+  <img src="images/home_all_tracts_custom.jpg" alt="Every tract in the 2026 atlas in a custom purple-blue-green colormap" loading="lazy">
+</figure>
+<p>Use as many colors as you like. For a diverging colormap, put a light color in the middle, for example <code>["#2166ac", "white", "#b2182b"]</code>, and center it on zero with <code>colormap_center=0</code>.</p>
+
+<h2>The main functions</h2>
+<h3>TractVisualizer(...)</h3>
+<p>Sets up which tracts and template to use and where to save figures. You create it once per script.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Argument</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>root_dir</code></td><td>Your project folder. Use <code>"/work"</code>.</td></tr>
+    <tr><td><code>trk_dir</code></td><td>Folder containing <code>left_hem/</code>, <code>right_hem/</code>, and optionally <code>bilateral/</code></td></tr>
+    <tr><td><code>fib_file</code></td><td>The template brain (<code>.fib.gz</code>) for those tracts</td></tr>
+    <tr><td><code>output_dir</code></td><td>Where figures are saved. Default: <code>root_dir/results/tract_visualization</code>.</td></tr>
+    <tr><td><code>abbreviations_file</code></td><td>Spreadsheet of full names for legends. By default, <code>abbreviations.xlsx</code> in <code>trk_dir</code> is used when it exists, as in both built-in atlases. See <a href="own-tracts.html#optional-a-names-spreadsheet">the spreadsheet format</a>.</td></tr>
+  </tbody>
+</table></div>
+<h3>viz.get_available_tracts() and viz.validate_tract_names([...])</h3>
+<p><code>get_available_tracts()</code> returns every tract file name. <code>validate_tract_names(["ILF_L", "XYZ"])</code> tells you which names match (<code>valid</code>) and which do not (<code>invalid</code>). Use it to check names before drawing.</p>
+<h3>viz.visualize_tracts(...)</h3>
+<p>Draws and saves a figure. The arguments you will use most:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Argument</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>tract_list</code></td><td>Tract names, like <code>["ILF", "AF_L"]</code>, or <code>"all"</code></td></tr>
+    <tr><td><code>tract_df</code></td><td>A pandas table with one row per tract</td></tr>
+    <tr><td><code>tract_name_column</code></td><td>Column of <code>tract_df</code> with names. Default: <code>"Tract_Short_Name"</code>.</td></tr>
+    <tr><td><code>values_column</code></td><td>Column of numbers to color by</td></tr>
+    <tr><td><code>color_scheme</code></td><td>Colormap name, such as <code>"viridis"</code></td></tr>
+    <tr><td><code>single_color</code></td><td>One color, or a list with one color per tract</td></tr>
+    <tr><td><code>plot_mode</code></td><td><code>"all_tracts"</code> for one figure, <code>"iterative"</code> (default) for one image per tract</td></tr>
+    <tr><td><code>colorbar</code></td><td><code>True</code> to add a legend or color bar, <code>'separate'</code> to save it as its own image</td></tr>
+    <tr><td><code>output_name</code></td><td>Start of the file name</td></tr>
+  </tbody>
+</table></div>
+<p>All arguments are listed in <a href="reference.html#visualize-tracts-parameters">Options and parameters</a>, and <a href="examples.html">Python examples</a> shows them in use.</p>
+
+    </article>
+    <footer id="pager"></footer>
+  </div>
+</div>
+</body>
+</html>

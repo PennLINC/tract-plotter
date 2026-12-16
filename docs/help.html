@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Troubleshooting and FAQ &mdash; tract-plotter</title>
+  <link rel="stylesheet" href="_static/theme.css">
+  <script src="_static/site.js?v=0.1.0" defer></script>
+</head>
+<body data-page="help.html">
+<nav class="sidebar" id="sidebar" aria-label="Site navigation"></nav>
+<div class="main">
+  <div class="topbar"><button id="menu-toggle" aria-label="Open menu">&#9776;</button>tract-plotter</div>
+  <div class="content">
+    <div class="breadcrumbs" id="breadcrumbs"></div>
+    <article class="document">
+
+<h1>Troubleshooting and FAQ</h1>
+<p class="lead">Messages you might see, what they mean, and how to fix them.</p>
+
+<h2>Common problems</h2>
+
+<h3>&ldquo;Cannot connect to the Docker daemon&rdquo; or &ldquo;docker: command not found&rdquo;</h3>
+<p>Docker Desktop is not running, or not installed. Open Docker Desktop, wait until it says it is running, and try again.</p>
+
+<h3>&ldquo;The requested image's platform (linux/amd64) does not match the detected host platform&rdquo;</h3>
+<p>This is only a warning, and you can ignore it. Macs with Apple chips run the container through translation, so figures take a little longer but look the same.</p>
+
+<h3>&ldquo;No tract file matched: &hellip;&rdquo;</h3>
+<p>One of the names in <code>--tracts</code>, or in your table, does not match a tract. Check:</p>
+<ul>
+  <li>The spelling. Run <code>docker run --rm tract-plotter list-tracts</code>, or look at <a href="atlases.html">Atlases and tract names</a>.</li>
+  <li>The atlas. Names differ between atlases: <code>CST</code> exists in the 2022 atlas but not in the 2026 atlas. Did you mean to add <code>--atlas 2022</code>?</li>
+  <li>That there are no spaces after the commas: <code>--tracts ILF,AF</code>, not <code>--tracts ILF, AF</code>.</li>
+</ul>
+
+<h3>&ldquo;Warning: '&hellip;' matches several files&rdquo;</h3>
+<p>The name you typed fits more than one tract file, so all of them will be drawn. Use a longer name or the full file name of the one you want. Every name in <a href="atlases.html">Atlases and tract names</a> picks a single tract (or both hemispheres of one tract).</p>
+
+<h3>&ldquo;Choose a color: --color steelblue, --colormap viridis, or --color-column &hellip;&rdquo;</h3>
+<p>Every figure needs exactly one way of coloring. Add one of <code>--color</code>, <code>--colors</code>, <code>--colormap</code>, or <code>--color-column</code>. Two at once gives a similar message.</p>
+
+<h3>&ldquo;CSV not found: &hellip;&rdquo;</h3>
+<p>The container cannot see the file. Make sure that:</p>
+<ul>
+  <li>the CSV is inside the folder you are running the command from,</li>
+  <li>the command includes <code>-v "$PWD":/work</code>, and</li>
+  <li>the path starts with <code>/work/</code>, for example <code>--values-csv /work/my_metrics.csv</code>.</li>
+</ul>
+
+<h3>&ldquo;Column 'X' is not in &hellip;&rdquo;</h3>
+<p>The column name you gave does not exist in your CSV. The message lists the columns it found. Column names are case-sensitive. Use <code>--name-column</code> if your tract names are not in a column called <code>Tract_Short_Name</code>.</p>
+
+<h3>The command finished, but I cannot find the figure</h3>
+<ul>
+  <li>Look in the <code>results</code> folder inside the folder you ran the command from.</li>
+  <li>Check that the command has <code>-v "$PWD":/work</code>. Without it, the figure is saved inside the container and deleted with it.</li>
+  <li>If you used <code>--output-dir</code>, check that the path starts with <code>/work</code>.</li>
+</ul>
+
+<h3>&ldquo;Permission denied&rdquo; or figures owned by root (Linux)</h3>
+<p>Add <code>--user "$(id -u):$(id -g)"</code> after <code>docker run --rm</code>. See <a href="getting-started.html#linux">Linux</a>.</p>
+
+<h3>Errors about the path on Windows</h3>
+<p>In PowerShell, use <code>${PWD}</code> instead of <code>"$PWD"</code>, and put the command on one line. See <a href="getting-started.html#windows">Windows</a>.</p>
+
+<h3>It is slow</h3>
+<p>Each figure takes about 25 seconds on an Apple Silicon Mac, and the first run after a restart can be slower. A figure with every tract takes longer than one with a few. To make many figures, run them in a <a href="command-line.html#make-many-figures-with-a-script">shell script</a> or a <a href="python.html">Python script</a> and let it work in the background.</p>
+
+<h3>Figures from two runs are mixed up or missing panels</h3>
+<p>Two runs that write to the same output folder at the same time overwrite each other's temporary files. Give each run its own <code>--output-dir</code>, or run them one after another.</p>
+
+<h3>&ldquo;no space left on device&rdquo; while downloading</h3>
+<p>The container needs about 14 GB. Free up disk space. In Docker Desktop, you can also raise the disk limit under <em>Settings &rarr; Resources</em>.</p>
+
+<h2>Frequently asked questions</h2>
+
+<h3>Do I need to install DSI Studio or Python?</h3>
+<p>No. Both are inside the container. You only need Docker.</p>
+
+<h3>Do I need to know Python?</h3>
+<p>No. <code>render-tracts</code> covers most figures with a single command. Python is only needed for layouts or batch jobs the command does not offer.</p>
+
+<h3>Can I change the camera angle, zoom, or brain transparency?</h3>
+<p>Not from the commands. The lateral and medial camera positions and the glass-brain look are fixed, so figures stay consistent across people and projects.</p>
+
+<h3>Which atlas should I use?</h3>
+<p>Use the one that matches your analysis: the atlas your tract-level measures came from, or the one your field uses. The 2026 ICBM152 adult atlas is the default and includes midline tracts. The 2022 HCP1065 atlas matches studies that used the HCP1065 tract definitions.</p>
+
+<h3>What format are the figures?</h3>
+<p>JPEG, about 1,500 to 3,000 pixels wide. They are big enough for slides and most journals. To combine figures into panels, use any image or layout program.</p>
+
+<h3>Can I use my own DSI Studio installation instead of Docker?</h3>
+<p>The figures were checked against the DSI Studio version in the container (Hou, compiled 2025-05-27). Other versions may draw differently or reject some commands, so the container is the supported way to run tract-plotter.</p>
+
+<h3>How do I update to a newer version of the container?</h3>
+<p>Run the two commands from <a href="getting-started.html#step-2-download-the-tract-plotter-container">step 2</a> again.</p>
+
+<h3>Where do I report a problem or ask a question?</h3>
+<p>Open an issue on the project's GitHub page. Include the command you ran and the last lines of the terminal output.</p>
+
+    </article>
+    <footer id="pager"></footer>
+  </div>
+</div>
+</body>
+</html>

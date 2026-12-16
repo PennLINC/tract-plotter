@@ -1,0 +1,65 @@
+tract-plotter
+The tract-plotter code, documentation, and examples are licensed under
+CC BY-NC-SA 4.0 (see LICENSE), the same license as DSI Studio and the 2026
+atlas. https://creativecommons.org/licenses/by-nc-sa/4.0/
+This container may only be used for non-commercial purposes.
+The tract names spreadsheets (data/autotrack_*/abbreviations.xlsx) are part
+of tract-plotter and are under the same license.
+Cite: Bagautdinova J, Shafiei G, Luo AC, et al. Anatomical white matter tracts
+span the cortical hierarchy to support cognitive diversity. Nature Human
+Behaviour. 2026. https://doi.org/10.1038/s41562-026-02559-5
+
+This container includes DSI Studio Hou, compilation date 2025-05-27
+(image dsistudio/dsistudio:hou-2025-05-27).
+
+DSI Studio is licensed under CC BY-NC-SA 4.0 for non-commercial use.
+https://github.com/frankyeh/DSI-Studio/blob/master/LICENSE
+
+Cite: Yeh FC. DSI Studio: an integrated tractography platform and fiber data
+hub for accelerating brain research. Nature Methods. 2025;22(8):1617-1619.
+https://doi.org/10.1038/s41592-025-02762-8
+
+Commercial use of DSI Studio requires a separate license from Fang-Cheng Yeh.
+
+Atlas files included with this image
+-------------------------------------
+
+data/autotrack_2026 (ICBM152_adult.fib.gz and the ICBM152_adult tract files)
+  Author: Fang-Cheng Yeh
+  License: CC BY-NC-SA 4.0
+  https://creativecommons.org/licenses/by-nc-sa/4.0/
+  These files may be used, shared, and modified for non-commercial purposes
+  if you attribute Fang-Cheng Yeh and share modifications under the same
+  license. Cite: Yeh FC. DSI Studio: an integrated tractography platform and
+  fiber data hub for accelerating brain research. Nature Methods.
+  2025;22(8):1617-1619. https://doi.org/10.1038/s41592-025-02762-8
+
+data/autotrack_2022 tract files (*.trk.gz)
+  Author: Fang-Cheng Yeh
+  These are the HCP1065 population-averaged tractography atlas (Yeh, 2022).
+  License: CC BY-SA 4.0
+  https://creativecommons.org/licenses/by-sa/4.0/
+  Source: https://brain.labsolver.org/hcp_trk_atlas.html
+  Cite: Yeh FC. Population-based tract-to-region connectome of the human
+  brain and its hierarchical topology. Nature Communications. 2022;13:4933.
+  https://doi.org/10.1038/s41467-022-32595-4
+  The atlas is derived from Human Connectome Project data. Redistribution
+  and reuse also follow the WU-Minn HCP Open Access Data Use Terms:
+  https://www.humanconnectome.org/study/hcp-young-adult/document/wu-minn-hcp-consortium-open-access-data-use-terms
+  Acknowledge: "Data were provided in part by the Human Connectome Project,
+  WU-Minn Consortium (Principal Investigators: David Van Essen and Kamil
+  Ugurbil; 1U54MH091657) funded by the 16 NIH Institutes and Centers that
+  support the NIH Blueprint for Neuroscience Research; and by the McDonnell
+  Center for Systems Neuroscience at Washington University."
+
+data/autotrack_2022/HCP1065.1mm.fib.gz
+  Author: Fang-Cheng Yeh
+  This is the 1 mm HCP-1065 population-averaged fiber template.
+  Zenodo: Human Population-Averaged dMRI Templates (FIB Files, NIFTI Files).
+  https://doi.org/10.5281/zenodo.6324701
+  The Zenodo record is CC BY 4.0:
+  https://creativecommons.org/licenses/by/4.0/
+  The template page distributes HCP-1065 templates under the WU-Minn HCP
+  Open Access Data Use Terms linked above, and asks for the same
+  acknowledgment. Cite Yeh, Nature Communications, 2022, as above.
+  https://brain.labsolver.org/hcp_template.html
